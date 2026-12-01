@@ -207,6 +207,39 @@ details.more>.tbl{padding:0 14px 14px;max-height:560px;overflow:auto}
 .kpi .v{font-family:var(--display);font-weight:800;font-size:32px;line-height:1.1}
 .kpi .v small{font-size:15px;color:var(--muted);font-weight:600}
 .kpi .d{font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+/* course, reliability, targets, misses */
+.rel-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.rel{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.rel .rh{display:flex;justify-content:space-between;align-items:center}
+.rel .rc{font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:.03em}
+.rel .rn{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.rel .rg{font-family:var(--display);font-weight:800;font-size:34px;width:52px;height:52px;border:2px solid;border-radius:50%;display:grid;place-items:center;line-height:1}
+.rel .rm{display:grid;gap:8px}
+.rel .rnote{font-size:11.5px;color:var(--faint)}
+.meter .mh{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.meter .mh b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+.meter .mt{height:6px;border-radius:99px;background:var(--bg2);overflow:hidden;margin-top:3px}
+.meter .mt i{display:block;height:100%;border-radius:99px}
+.vt-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.vt{margin:0;display:grid;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px}
+.vt figcaption{display:flex;justify-content:space-between;align-items:baseline}
+.vt figcaption b{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:.03em}
+.vt .vp{font-family:var(--display);font-size:26px;font-weight:800}
+.vt .vc{font-family:var(--mono);font-size:11px;color:var(--muted);justify-content:center}
+.miss-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.miss{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start}
+.miss .mh2{display:flex;align-items:center;gap:8px}
+.miss .mh2 i{width:10px;height:10px;border-radius:50%}
+.miss .mh2 b{font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:.03em}
+.miss .mhl{font-weight:600;color:var(--accent)}
+.mgrid{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:4px;font-size:11px}
+.mgh{color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.06em;font-size:10px}
+.mgr{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:10px;align-self:center;padding-right:4px}
+.mgc{border:1px solid var(--line);border-radius:8px;text-align:center;padding:8px 0;font-family:var(--display);font-size:20px;font-weight:800;min-height:38px}
+.mgc.tgt{border-color:var(--turf-lit)}
+.mf{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px}
+.mf b{font-weight:600}
 footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30px}
 </style>
 
@@ -223,6 +256,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30
       <button role="tab" data-tab="session" aria-selected="true">Session</button>
       <button role="tab" data-tab="strike" aria-selected="false">Strike</button>
       <button role="tab" data-tab="shape" aria-selected="false">Shape</button>
+      <button role="tab" data-tab="course" aria-selected="false">Course</button>
       <button role="tab" data-tab="numbers" aria-selected="false">Numbers</button>
       <button role="tab" data-tab="progress" aria-selected="false">Progress</button>
       <button role="tab" data-tab="practice" aria-selected="false">Practice</button>
@@ -321,6 +355,12 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30
         </div>
       </div>
       <div class="panel">
+        <p class="eyebrow">Miss tendencies</p>
+        <h2>How each club misses</h2>
+        <p class="hint">Where the misses go (left or right of a ±4% window, short or long of your stock carry), the likely cause from your face, path and strike numbers, and how to aim around it.</p>
+        <div class="miss-grid" id="misses"></div>
+      </div>
+      <div class="panel">
         <p class="eyebrow">Dispersion</p>
         <h2>Where they landed</h2>
         <p class="hint">Carry and offline for every shot, looking down the range. Rings show each club's average, ovals its typical spread.</p>
@@ -336,9 +376,53 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30
     </div>
   </section>
 
+  <!-- COURSE -->
+  <section data-view="course" hidden>
+    <div class="stack">
+      <div class="panel">
+        <div class="row spread" style="align-items:end">
+          <div style="min-width:0"><p class="eyebrow">Take it to the course</p><h2>Your playing distances</h2><p class="hint" style="margin:0" id="courseScopeNote"></p></div>
+          <select id="courseScope" aria-label="Sessions to use"></select>
+        </div>
+      </div>
+      <div id="courseEmpty" class="panel empty" hidden><b>No shot data yet</b>Import a CSV to build your yardages.</div>
+      <div id="courseBody" class="stack">
+        <div class="panel">
+          <p class="eyebrow">Yardage book</p>
+          <h2>Stock and safe carries</h2>
+          <p class="hint">The thick tick is your stock carry (your middle shot). The shaded bar covers your middle 60% of shots, the thin line 80%. "At 80%" is the carry you reach 4 times out of 5: use it when you have to clear something. Simulator numbers assume calm, normal conditions.</p>
+          <div class="chartbox" id="yardBook"></div>
+          <div class="tbl" id="yardTable" style="margin-top:14px"></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Which club to trust</p>
+          <h2>Club reliability</h2>
+          <p class="hint">A 0–100 score per club: distance control (carry spread) 35%, accuracy (fairways or greens hit) 40%, strike quality 25%. A is 85+, B 75+, C 65+, D 50+.</p>
+          <div class="rel-grid" id="relCards"></div>
+          <div class="readout" id="relNote"></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Virtual fairway and green</p>
+          <h2>Would it have been in play?</h2>
+          <p class="hint">Every shot dropped onto a real-sized target, aimed down the target line. White dots are in play, red are misses.</p>
+          <div class="kpis" id="virtualSum" style="margin-bottom:14px"></div>
+          <div class="vt-grid" id="virtual"></div>
+          <div class="readout" id="virtualRead">Tap a dot for that shot.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- NUMBERS -->
   <section data-view="numbers" hidden>
     <div class="stack">
+      <div class="panel">
+        <p class="eyebrow">Built for your swing speed</p>
+        <h2>Your target ranges</h2>
+        <p class="hint">Your averages against targets set for your club speed. <span style="color:var(--good)">Green</span> is in range, <span style="color:var(--warn)">amber</span> close, <span style="color:var(--bad)">red</span> well outside. The small numbers are the target.</p>
+        <div class="tbl" id="targetsTable"></div>
+        <div class="readout" id="targetsNote"></div>
+      </div>
       <div class="grid2">
         <div class="panel">
           <p class="eyebrow">Impact</p>
@@ -605,14 +689,14 @@ function shotLine(s){if(s._avg)return `${s.club} average · carry ${f(s.carry)} 
 function smashTarget(c){const k=kind(c);if(k==="driver")return 1.45;if(k==="wood")return 1.42;if(k==="hybrid")return 1.38;if(k==="iron"){const n=ironNum(c);return n<=5?1.36:n<=7?1.33:1.30}if(k==="pw")return 1.24;if(/GW|50|52/.test(c))return 1.18;if(/SW|54|56/.test(c))return 1.10;return 1.02}
 function strikeSev(c,sm){if(sm==null)return"none";const t=smashTarget(c);return sm>=t-0.03?"good":sm>=t-0.06?"warn":"bad"}
 const sevColor=s=>s==="good"?"var(--good)":s==="warn"?"var(--warn)":s==="bad"?"var(--bad)":"var(--muted)";
-function aoaBand(c){const k=kind(c);if(k==="driver")return[0,4];if(k==="wood")return[-2,1];if(k==="hybrid")return[-3,-1];return[-5,-2]}
+function aoaBand(c){return targetsFor(c).aoa}
 function heelLimit(c){return kind(c)==="driver"||kind(c)==="wood"?10:6}
 function startDir(s){const h=s.hla!=null?s.hla:s.ftt;if(h==null)return null;const v=R()?h:-h;return v<-1.5?"pull":v>1.5?"push":"straight"}
 function curveDir(s){let c=s.curve;if(c==null&&s.ftp!=null)c=s.ftp;if(c==null)return null;const v=R()?c:-c;const thr=s.curve!=null?Math.max(3,(s.carry||100)*0.025):2;return v<-thr?"draw":v>thr?"fade":"straight"}
 const SHAPE_NAME={pull:{draw:"Pull draw",straight:"Pull",fade:"Pull fade"},straight:{draw:"Draw",straight:"Straight",fade:"Fade"},push:{draw:"Push draw",straight:"Push",fade:"Push fade"}};
 
 /* ---------- tabs & filter ---------- */
-const TABS=["session","strike","shape","numbers","progress","practice","add","history","settings"];
+const TABS=["session","strike","shape","course","numbers","progress","practice","add","history","settings"];
 const FILTER_TABS=["session","strike","shape","numbers"];
 function show(t){if(!TABS.includes(t)||(!canWrite&&(t==="add"||t==="settings")))t="session";tab=t;
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
@@ -637,7 +721,7 @@ function renderFilter(){
     b.addEventListener("click",()=>{club=v;animateNext=true;renderFilter();renderTab()});chips.appendChild(b)});
 }
 function renderTab(){if(!sessions.length&&!["add","settings","history"].includes(tab))return;
-  ({session:renderSession,strike:renderStrike,shape:renderShape,numbers:renderNumbers,progress:renderProgress,practice:renderPractice,history:renderHistory,settings:renderSettings,add:()=>{}})[tab]()}
+  ({session:renderSession,strike:renderStrike,shape:renderShape,course:renderCourse,numbers:renderNumbers,progress:renderProgress,practice:renderPractice,history:renderHistory,settings:renderSettings,add:()=>{}})[tab]()}
 
 /* =========================================================
    SESSION: hero + tracers + takeaways
@@ -809,6 +893,7 @@ function renderShape(){
   const s=cur();const clubs=clubsOf(s);const shots=inView(s);
   if(!hasShots(s)){noShotsNote($("#shapeMatrix"));noShotsNote($("#ftpChart"));$("#ftpRead").textContent="";$("#clsChart").textContent=""}
   else{drawShape(shots);drawFtp(shots,clubs);drawCls(shots)}
+  if(hasShots(s))drawMisses(s,shots,clubs);else noShotsNote($("#misses"));
   drawDispersion(shots,clubs);
 }
 function drawShape(shots){
@@ -869,7 +954,7 @@ function drawCls(shots){
    NUMBERS
    ========================================================= */
 function renderNumbers(){
-  const s=cur();const clubs=clubsOf(s);
+  const s=cur();const clubs=clubsOf(s);drawTargets(s,clubs);
   if(!hasShots(s)){["#deliveryChart","#lsChart","#seqChart"].forEach(q=>noShotsNote($(q)));$("#lsRead").textContent="";$("#seqRead").textContent="";drawAvgTableFrom((s.clubs||[]).map(enrich),clubs);$("#allShots").hidden=true;return}
   $("#allShots").hidden=false;const shots=inView(s);
   drawDelivery(s,clubs);drawLaunchSpin(shots,clubs);drawSeq(shots,clubs);
@@ -1072,6 +1157,175 @@ function renderPractice(){
   steps.push(["45–55","Play a virtual 9 on the sim with your full routine."]);steps.push(["55–60","Export the session from SwingSync and send it over."]);
   steps.forEach(([t,s])=>{const li=document.createElement("li");li.innerHTML='<span class="t"></span><span></span>';li.children[0].textContent=t+" min";li.children[1].textContent=s;plan.appendChild(li)});
   $("#coachPanel").hidden=!sampleFn;
+}
+
+/* =========================================================
+   PERSONALIZED TARGETS
+   ========================================================= */
+function lerpTable(tab,x){if(x<=tab[0][0])return[tab[0][1],tab[0][2]];const L=tab[tab.length-1];if(x>=L[0])return[L[1],L[2]];
+  for(let i=1;i<tab.length;i++){if(x<=tab[i][0]){const a=tab[i-1],b=tab[i];const r=(x-a[0])/(b[0]-a[0]);return[a[1]+(b[1]-a[1])*r,a[2]+(b[2]-a[2])*r]}}}
+const DRV_LAUNCH=[[80,15,18],[90,13.5,16.5],[100,12,15],[110,10.5,13.5]];
+const DRV_SPIN=[[80,2700,3100],[90,2500,2900],[100,2300,2700],[110,2100,2500]];
+const IRON_LAUNCH={"3i":[11,14],"4i":[12,15],"5i":[13,16],"6i":[14.5,17.5],"7i":[16,19],"8i":[17.5,21],"9i":[19.5,23.5],PW:[23,27],GW:[25,30],SW:[28,33],LW:[30,36]};
+function wedgeKey(c){return /GW|50|52/.test(c)?"GW":/SW|54|56/.test(c)?"SW":"LW"}
+function targetsFor(c,cs){const k=kind(c);const sm=smashTarget(c);const t={smash:[sm-0.03,Infinity],face:[-1.5,1.5],ftp:[-2,2],ix:[-heelLimit(c),heelLimit(c)]};
+  if(k==="driver"){const v=cs||95;t.launch=lerpTable(DRV_LAUNCH,v).map(x=>Math.round(x*2)/2);t.spin=lerpTable(DRV_SPIN,v).map(x=>Math.round(x/50)*50);t.aoa=[1,5];t.land=[32,40];t.peak=[80,110];t.path=[-1,4];t.potential=Math.round(v*1.48*1.72)}
+  else if(k==="wood"){t.launch=[10,14];t.spin=[3200,4200];t.aoa=[-2,1];t.land=[38,46];t.peak=[75,105];t.path=[-2,3]}
+  else if(k==="hybrid"){t.launch=[11,15];t.spin=[3800,4800];t.aoa=[-3,-1];t.land=[42,50];t.peak=[75,105];t.path=[-2,3]}
+  else{t.launch=IRON_LAUNCH[c]||IRON_LAUNCH[k==="pw"?"PW":wedgeKey(c)];const n=k==="iron"?ironNum(c):k==="pw"?10:({GW:11,SW:12,LW:13})[wedgeKey(c)];
+    t.spin=[600*n+1000,1000*n+1500];t.aoa=k==="iron"?[-5,-2.5]:[-6,-3];t.land=[45,Infinity];t.peak=k==="iron"?[70,105]:[55,95];t.path=[-2,3]}
+  return t}
+const TGT_COLS=[["smash","Smash",2,"smash"],["launch","Launch °",1,"launch"],["spin","Spin rpm",0,"spin"],["aoa","Attack °",1,"aoa"],["land","Land °",0,"land"],["height","Peak ft",0,"peak"],["face","Face °",1,"face"],["ftp","Face→path °",1,"ftp"],["ix","Strike mm",0,"ix"]];
+function rangeSev(v,r){if(v==null||!r)return"none";if(v>=r[0]&&v<=r[1])return"good";let w=r[1]-r[0];if(!isFinite(w))w=Math.max(Math.abs(r[0])*0.08,0.05);w=Math.max(w,0.0001);const d=v<r[0]?r[0]-v:v-r[1];return d<=w*0.35?"warn":"bad"}
+function fmtRange(r,d){const n=v=>(v<0?"−":"")+Math.abs(v).toFixed(d);if(!isFinite(r[1]))return"≥ "+n(r[0]);return r[0]<0||r[1]<0?n(r[0])+" to "+n(r[1]):n(r[0])+"–"+n(r[1])}
+function drawTargets(s,clubs){
+  const box=$("#targetsTable");box.textContent="";const note=$("#targetsNote");note.textContent="";
+  const ag=(hasShots(s)?BayParse.aggregate(s.shots):(s.clubs||[]).map(enrich)).sort((a,b)=>idx(a.club)-idx(b.club)).filter(c=>club==="all"||c.club===club);
+  if(!ag.length)return emptyBox(box,"No club data.");
+  const t=document.createElement("table");const hr=document.createElement("tr");["Club",...TGT_COLS.map(c=>c[1])].forEach(h=>{const th=document.createElement("th");th.textContent=h;hr.appendChild(th)});const thd=document.createElement("thead");thd.appendChild(hr);t.appendChild(thd);
+  const tb=document.createElement("tbody");let inR=0,tot=0;
+  ag.forEach(c=>{const tg=targetsFor(c.club,c.clubSpeed);const tr=document.createElement("tr");const td0=document.createElement("td");td0.innerHTML='<span class="sw"></span>';td0.firstChild.style.background=clubColor(c.club,clubs);td0.appendChild(document.createTextNode(c.club));
+    if(c.clubSpeed){const sp=document.createElement("div");sp.className="sd";sp.textContent=c.clubSpeed.toFixed(0)+" mph";td0.appendChild(sp)}tr.appendChild(td0);
+    TGT_COLS.forEach(([k,,d,tk])=>{const td=document.createElement("td");const v=c[k];const r=tg[tk];const sev=rangeSev(v,r);
+      const val=document.createElement("div");val.textContent=k==="ix"?heelToe(v):f(v,d);if(sev!=="none"){val.style.color=sevColor(sev);tot++;if(sev==="good")inR++}
+      td.appendChild(val);if(r){const sd=document.createElement("div");sd.className="sd";sd.textContent=k==="ix"?`±${r[1]} mm`:fmtRange(r,d);td.appendChild(sd)}tr.appendChild(td)});tb.appendChild(tr)});
+  t.appendChild(tb);box.appendChild(t);
+  const d=ag.find(c=>c.club==="Driver");const parts=[`${inR} of ${tot} numbers are inside your target range.`];
+  if(d&&d.clubSpeed){const tg=targetsFor("Driver",d.clubSpeed);parts.push(`Driver targets are set for your ${d.clubSpeed.toFixed(0)} mph club speed: launch ${fmtRange(tg.launch,0)}°, spin ${fmtRange(tg.spin,0)} rpm, attack +1° to +5°. At that speed a centered strike with ideal launch carries about ${tg.potential} yds; you averaged ${f(d.carry)}.`)}
+  note.textContent=parts.join(" ");
+}
+
+/* =========================================================
+   COURSE: playing distances, reliability, virtual targets
+   ========================================================= */
+let courseScope="all";
+const FAIRWAY_W=30,GREEN_D=28,GREEN_W=24;
+function quant(arr,p){const a=arr.filter(v=>v!=null&&isFinite(v)).sort((x,y)=>x-y);if(!a.length)return null;const i=(a.length-1)*p;const lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo)}
+const isWoodish=c=>{const k=kind(c);return k==="driver"||k==="wood"};
+function poolShots(){if(courseScope==="all")return realSorted().filter(hasShots).flatMap(s=>s.shots);const s=sessions.find(x=>x.id===courseScope);return hasShots(s)?s.shots:[]}
+function inPlay(x,stockTotal){if(x.off==null)return null;if(isWoodish(x.club))return Math.abs(x.off)<=FAIRWAY_W/2;const y=(x.total??x.carry);if(y==null||stockTotal==null)return null;const dx=x.off/(GREEN_W/2),dy=(y-stockTotal)/(GREEN_D/2);return dx*dx+dy*dy<=1}
+function clubStats(c,shots){
+  const ss=shots.filter(x=>x.club===c&&x.carry!=null);const carry=vals(ss,"carry");const tot=ss.map(x=>x.total??x.carry);
+  const stock=quant(carry,.5),stockT=quant(tot,.5);const m=mean(carry),s=sd(carry);const cv=m&&s!=null?s/m:null;
+  const ip=ss.map(x=>inPlay(x,stockT)).filter(v=>v!=null);const ipPct=ip.length?ip.filter(Boolean).length/ip.length:null;
+  const sm=ss.filter(x=>x.smash!=null);const solid=sm.length?sm.filter(x=>strikeSev(x.club,x.smash)==="good").length/sm.length:null;
+  const dist=cv==null?null:Math.max(0,Math.min(1,1-(cv-0.025)/0.075));
+  const parts=[[dist,.35],[ipPct,.4],[solid,.25]].filter(p=>p[0]!=null);const wsum=parts.reduce((a,p)=>a+p[1],0);
+  const score=wsum?Math.round(parts.reduce((a,p)=>a+p[0]*p[1],0)/wsum*100):null;
+  return {club:c,n:ss.length,stock,p20:quant(carry,.2),p10:quant(carry,.1),p80:quant(carry,.8),p90:quant(carry,.9),stockT,sdCarry:s,cv,sdOff:sd(vals(ss,"off")),meanOff:mean(vals(ss,"off")),ipPct,solid,dist,score,shots:ss}}
+function grade(sc){return sc==null?"–":sc>=85?"A":sc>=75?"B":sc>=65?"C":sc>=50?"D":"F"}
+function gradeColor(g){return g==="A"?"var(--good)":g==="B"?"var(--turf-lit)":g==="C"?"var(--warn)":g==="D"?"var(--k2)":"var(--bad)"}
+function renderCourse(){
+  const sel=$("#courseScope");const cv=courseScope;sel.textContent="";const o0=document.createElement("option");o0.value="all";o0.textContent="All sessions";sel.appendChild(o0);
+  realSorted().filter(hasShots).slice().reverse().forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=fmtDate(s.date)+` · ${s.shots.length} shots`;sel.appendChild(o)});
+  sel.value=[...sel.options].some(o=>o.value===cv)?cv:"all";courseScope=sel.value;
+  const shots=poolShots();const nS=courseScope==="all"?realSorted().filter(hasShots).length:1;
+  $("#courseScopeNote").textContent=shots.length?`${shots.length} shots from ${nS} session${nS===1?"":"s"}. Numbers get more trustworthy with every session you add.`:"";
+  const box=$("#courseBody");if(!shots.length){box.hidden=true;$("#courseEmpty").hidden=false;return}box.hidden=false;$("#courseEmpty").hidden=true;
+  const clubs=[...new Set(shots.map(x=>x.club))].sort((a,b)=>idx(a)-idx(b));const stats=clubs.map(c=>clubStats(c,shots)).filter(x=>x.n);
+  drawYardBook(stats,clubs);drawYardTable(stats,clubs);drawReliability(stats,clubs);drawVirtual(stats,clubs);
+}
+$("#courseScope").addEventListener("change",e=>{courseScope=e.target.value;renderCourse()});
+function drawYardBook(stats,clubs){
+  const box=$("#yardBook");box.textContent="";const W=640,rh=38,lab=56,pr=150,top=10,H=top+stats.length*rh+26;
+  const maxV=Math.max(...stats.map(s=>s.p90||s.stock));const lo=Math.max(0,Math.min(...stats.map(s=>s.p10||s.stock))-15);const t=niceTicks(lo,maxV,8);
+  const X=v=>lab+(v-t[0])/(t[t.length-1]-t[0])*(W-lab-pr);const s=svg(W,H,820);
+  t.forEach(v=>{el("line",{x1:X(v),x2:X(v),y1:top,y2:H-22,stroke:"var(--line)"},s);el("text",{x:X(v),y:H-6,"text-anchor":"middle"},s,v)});
+  stats.forEach((c,i)=>{const y=top+i*rh+rh/2;const col=clubColor(c.club,clubs);
+    el("text",{x:lab-8,y:y+4,"text-anchor":"end",style:"fill:var(--ink);font-weight:500"},s,c.club);
+    if(c.p10!=null&&c.p90!=null)el("line",{x1:X(c.p10),x2:X(c.p90),y1:y,y2:y,stroke:col,"stroke-opacity":.45,"stroke-width":2},s);
+    if(c.p20!=null&&c.p80!=null)el("rect",{x:X(c.p20),y:y-8,width:Math.max(3,X(c.p80)-X(c.p20)),height:16,rx:5,fill:col,"fill-opacity":.35,stroke:col,"stroke-opacity":.7},s);
+    el("line",{x1:X(c.stock),x2:X(c.stock),y1:y-12,y2:y+12,stroke:"var(--ink)","stroke-width":3,"stroke-linecap":"round"},s);
+    el("text",{x:W-pr+12,y:y-1,style:"fill:var(--ink);font-family:var(--display);font-size:20px;font-weight:700"},s,Math.round(c.stock));
+    el("text",{x:W-pr+60,y:y-1,style:"font-size:10.5px"},s,"stock");
+    el("text",{x:W-pr+12,y:y+13,style:"font-size:10.5px"},s,c.p20!=null?`${Math.round(c.p20)} at 80% · n=${c.n}`:`n=${c.n}`)});
+  box.appendChild(s);
+}
+function drawYardTable(stats,clubs){
+  const box=$("#yardTable");box.textContent="";const t=document.createElement("table");
+  t.innerHTML="<thead><tr><th>Club</th><th>Stock carry</th><th>80% carry</th><th>Stock total</th><th>Carry spread</th><th>Avg miss</th><th>Shots</th></tr></thead>";
+  const tb=document.createElement("tbody");stats.forEach(c=>{const tr=document.createElement("tr");
+    const td0=document.createElement("td");td0.innerHTML='<span class="sw"></span>';td0.firstChild.style.background=clubColor(c.club,clubs);td0.appendChild(document.createTextNode(c.club));tr.appendChild(td0);
+    [f(c.stock),f(c.p20),f(c.stockT),c.sdCarry!=null?"±"+c.sdCarry.toFixed(0):"–",lr(c.meanOff),c.n].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+  t.appendChild(tb);box.appendChild(t);
+}
+function meter(label,v,txt){const d=document.createElement("div");d.className="meter";d.innerHTML='<div class="mh"><span></span><b></b></div><div class="mt"><i></i></div>';d.querySelector("span").textContent=label;d.querySelector("b").textContent=txt;
+  const p=v==null?0:Math.round(v*100);const i=d.querySelector("i");i.style.width=p+"%";i.style.background=v==null?"var(--line2)":v>=.75?"var(--good)":v>=.5?"var(--warn)":"var(--bad)";return d}
+function drawReliability(stats,clubs){
+  const box=$("#relCards");box.textContent="";
+  stats.slice().sort((a,b)=>(b.score??-1)-(a.score??-1)).forEach(c=>{const g=grade(c.score);const card=document.createElement("div");card.className="rel";
+    card.innerHTML='<div class="rh"><div><div class="rc"></div><div class="rn"></div></div><div class="rg"></div></div><div class="rm"></div><div class="rnote"></div>';
+    card.querySelector(".rc").textContent=c.club;card.querySelector(".rn").textContent=c.score!=null?`${c.score} / 100`:"not enough data";
+    const rg=card.querySelector(".rg");rg.textContent=g;rg.style.color=gradeColor(g);rg.style.borderColor=gradeColor(g);
+    const rm=card.querySelector(".rm");
+    rm.appendChild(meter("Distance control",c.dist,c.sdCarry!=null?`±${c.sdCarry.toFixed(0)} yds`:"–"));
+    rm.appendChild(meter(isWoodish(c.club)?"Fairways hit":"Greens hit",c.ipPct,c.ipPct!=null?Math.round(c.ipPct*100)+"%":"–"));
+    rm.appendChild(meter("Solid strikes",c.solid,c.solid!=null?Math.round(c.solid*100)+"%":"–"));
+    card.querySelector(".rnote").textContent=c.n<5?`Only ${c.n} shots, so treat this grade as a rough read.`:`${c.n} shots`;
+    box.appendChild(card)});
+  const best=stats.filter(c=>c.n>=5&&c.score!=null).sort((a,b)=>b.score-a.score);
+  $("#relNote").textContent=best.length>1?`Most reliable: ${best[0].club} (${grade(best[0].score)}). Least reliable: ${best[best.length-1].club} (${grade(best[best.length-1].score)}). On the course, lean on the higher-graded club when two can reach.`:"";
+}
+function drawVirtual(stats,clubs){
+  const box=$("#virtual");box.textContent="";
+  const woods=stats.filter(c=>isWoodish(c.club)),irons=stats.filter(c=>!isWoodish(c.club));
+  const agg=list=>{let h=0,n=0;list.forEach(c=>c.shots.forEach(x=>{const r=inPlay(x,c.stockT);if(r!=null){n++;if(r)h++}}));return n?{h,n}:null};
+  const fw=agg(woods),gr=agg(irons);const sum=$("#virtualSum");sum.textContent="";
+  [[fw,"Fairways hit","Driver and woods: 30-yard-wide fairway"],[gr,"Greens hit","Irons and wedges: 28 × 24 yard green, pin at your stock distance"]].forEach(([a,l,d])=>{if(!a)return;sum.appendChild(kpi(l,Math.round(a.h/a.n*100),"%",`${a.h} of ${a.n} · ${d}`))});
+  const spanOf=c=>Math.max(...c.shots.map(x=>Math.max(Math.abs(x.off||0),isWoodish(c.club)?0:Math.abs((x.total??x.carry)-c.stockT))));
+  const woodSpan=Math.max(35,...woods.map(c=>spanOf(c)+5)),ironSpan=Math.min(45,Math.max(22,...irons.map(c=>spanOf(c)+4)));
+  stats.forEach(c=>{const fig=document.createElement("figure");fig.className="vt";const W=230,H=250;const s=svg(W,H,300);const wood=isWoodish(c.club);
+    const span=wood?woodSpan:ironSpan;
+    const k=(W-20)/(2*span);const cx=W/2,cy=wood?H*0.42:H*0.5;const X=v=>cx+v*k,Y=v=>cy-(v-c.stockT)*k;
+    el("rect",{x:0,y:0,width:W,height:H,rx:12,fill:"#0E1E16"},s);
+    if(wood){el("rect",{x:X(-FAIRWAY_W/2),y:0,width:FAIRWAY_W*k,height:H,fill:"#1E5A3B"},s);for(let i=0;i<H;i+=18)el("rect",{x:X(-FAIRWAY_W/2),y:i,width:FAIRWAY_W*k,height:9,fill:"rgba(255,255,255,.03)"},s);
+      [-1,1].forEach(sg=>el("line",{x1:X(sg*FAIRWAY_W/2),x2:X(sg*FAIRWAY_W/2),y1:0,y2:H,stroke:"rgba(238,245,239,.25)"},s))}
+    else{el("ellipse",{cx:X(0),cy:cy,rx:(GREEN_W/2+3)*k,ry:(GREEN_D/2+3)*k,fill:"#1A4A31"},s);el("ellipse",{cx:X(0),cy:cy,rx:(GREEN_W/2)*k,ry:(GREEN_D/2)*k,fill:"#2B7A50"},s);
+      el("line",{x1:X(0),x2:X(0),y1:cy,y2:cy-22,stroke:"var(--ink)","stroke-width":1.5},s);el("path",{d:`M${X(0)} ${cy-22} l10 4 l-10 4z`,fill:"var(--accent)"},s)}
+    const rd=$("#virtualRead");
+    c.shots.forEach(x=>{if(x.off==null)return;const y=(x.total??x.carry);const r=inPlay(x,c.stockT);const px=Math.max(5,Math.min(W-5,X(x.off))),py=Math.max(5,Math.min(H-5,Y(y)));
+      const d=el("circle",{cx:px,cy:py,r:5,fill:r?"#EEF5EF":"var(--bad)",stroke:"#08110D","stroke-width":1.2},s);bindRead(d,rd,shotLine(x))});
+    const hdr=document.createElement("figcaption");const b=document.createElement("b");b.textContent=c.club;hdr.appendChild(b);
+    const pct=c.ipPct!=null?Math.round(c.ipPct*100):null;const sp=document.createElement("span");sp.className="vp";sp.textContent=pct==null?"–":pct+"%";sp.style.color=pct==null?"var(--muted)":pct>=60?"var(--good)":pct>=35?"var(--warn)":"var(--bad)";hdr.appendChild(sp);
+    fig.appendChild(hdr);fig.appendChild(s);const cap=document.createElement("figcaption");cap.className="vc";cap.textContent=wood?`fairway · stock total ${f(c.stockT)} yds`:`green · pin at ${f(c.stockT)} yds`;fig.appendChild(cap);box.appendChild(fig)});
+}
+
+/* =========================================================
+   MISS TENDENCIES (Shape tab, selected session)
+   ========================================================= */
+function missCause(c,ss){
+  const ft=mean(vals(ss,"ftt")),pa=mean(vals(ss,"path")),fp=mean(vals(ss,"ftp")),ix=mean(vals(ss,"ix"));const L=R()?1:-1;
+  if(kind(c)==="driver"&&ix!=null&&ix<-15&&fp!=null&&fp*L<0&&mean(vals(ss,"curve"))*L>0)return"Heel strikes add fade spin (gear effect) even though the face is closed to the path.";
+  if(ix!=null&&ix<-heelLimit(c)&&ft!=null&&ft*L<-1)return`Heel contact (${heelToe(ix)}) twisting the face closed, about ${Math.abs(ft).toFixed(1)}° at impact.`;
+  if(ft!=null&&ft*L<-1.5&&pa!=null&&Math.abs(pa)<2.5)return`Face pointing ${R()?"left":"right"} at impact (${Math.abs(ft).toFixed(1)}° closed) with a near-neutral path.`;
+  if(ft!=null&&ft*L>1.5)return`Face open to the target at impact (${ft.toFixed(1)}°).`;
+  if(pa!=null&&pa*L<-3)return`Out-to-in path (${pa.toFixed(1)}°).`;
+  if(fp!=null&&Math.abs(fp)>3)return`Face ${fp*L<0?"closed":"open"} to path by ${Math.abs(fp).toFixed(1)}°, so the ball curves ${fp*L<0?(R()?"left":"right"):(R()?"right":"left")}.`;
+  if(ix!=null&&Math.abs(ix)>heelLimit(c))return`Off-center strike (${heelToe(ix)}).`;
+  return"No single cause stands out; spread is mostly random.";}
+function drawMisses(sess,shots,clubs){
+  const box=$("#misses");box.textContent="";const cl=club==="all"?clubs:[club];
+  cl.forEach(c=>{const ss=shots.filter(x=>x.club===c&&x.carry!=null&&x.off!=null);if(ss.length<3)return;
+    const stock=quant(vals(ss,"carry"),.5);const dT=Math.max(3,stock*0.04),lT=Math.max(4,stock*0.04);
+    const grid={};ss.forEach(x=>{const r=x.carry>stock+dT?"long":x.carry<stock-dT?"short":"pin";const col=x.off<-lT?"left":x.off>lT?"right":"line";grid[r+col]=(grid[r+col]||0)+1});
+    const left=ss.filter(x=>x.off<-lT).length,right=ss.filter(x=>x.off>lT).length,short=ss.filter(x=>x.carry<stock-dT).length,long=ss.filter(x=>x.carry>stock+dT).length;
+    const shapes={};ss.forEach(x=>{const a=startDir(x),b=curveDir(x);if(a&&b){const n=SHAPE_NAME[a][b];shapes[n]=(shapes[n]||0)+1}});const topShape=Object.entries(shapes).sort((a,b)=>b[1]-a[1])[0];
+    const dirMiss=left>=right?["left",left]:["right",right];const n=ss.length;
+    const card=document.createElement("div");card.className="miss";
+    const head=document.createElement("div");head.className="mh2";const nm=document.createElement("b");nm.textContent=c;const sw=document.createElement("i");sw.style.background=clubColor(c,clubs);head.append(sw,nm);
+    const hl=document.createElement("div");hl.className="mhl";hl.textContent=dirMiss[1]/n>=0.4?`Misses ${dirMiss[0]} ${Math.round(dirMiss[1]/n*100)}% of the time`:short/n>=0.4?`Comes up short ${Math.round(short/n*100)}% of the time`:"No strong miss";
+    const g=document.createElement("div");g.className="mgrid";const max=Math.max(...Object.values(grid));
+    ["","Left","On line","Right"].forEach(t=>{const d=document.createElement("div");d.className="mgh";d.textContent=t;g.appendChild(d)});
+    [["long","Long"],["pin","Pin high"],["short","Short"]].forEach(([r,lab])=>{const d=document.createElement("div");d.className="mgr";d.textContent=lab;g.appendChild(d);
+      ["left","line","right"].forEach(col=>{const v=grid[r+col]||0;const cell=document.createElement("div");cell.className="mgc"+(r==="pin"&&col==="line"?" tgt":"");cell.textContent=v||"";cell.style.background=v?`color-mix(in srgb, var(--accent) ${Math.round(12+v/max*60)}%, var(--surface2))`:"var(--bg2)";if(v/max>0.55)cell.style.color="var(--accent-ink)";g.appendChild(cell)})});
+    const facts=document.createElement("ul");facts.className="mf";
+    const add=(k,v)=>{const li=document.createElement("li");const b=document.createElement("b");b.textContent=k;li.append(b,document.createTextNode(" "+v));facts.appendChild(li)};
+    add("Shape:",topShape?`${topShape[0].toLowerCase()} most often (${topShape[1]} of ${n})`:"–");
+    add("Likely cause:",missCause(c,ss));
+    const mo=mean(vals(ss,"off"));add("Aim:",Math.abs(mo)>=3?`start ${Math.abs(mo).toFixed(0)} yds ${mo<0?"right":"left"} of the target until the pattern changes.`:"straight at the target; your average is on line.");
+    const mx=Math.max(...vals(ss,"carry"));add("Distance:",`play ${stock.toFixed(0)} yds, not your best (${mx.toFixed(0)}). Short ${short}, long ${long} of ${n}.`);
+    card.append(head,hl,g,facts);box.appendChild(card)});
+  if(!box.children.length)box.innerHTML='<div class="empty">Need at least 3 shots per club.</div>';
 }
 
 /* ---------- history ---------- */
