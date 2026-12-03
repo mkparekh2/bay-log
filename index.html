@@ -621,6 +621,8 @@ var BayParse=(function(){
       Object.keys(s).forEach(k=>{if(s[k]==null)delete s[k]});
       shots.push(s);}
     if(!shots.length)throw new Error("No shots with carry numbers found.");
+    // SwingSync can restart shot numbers mid-session: order by time and renumber when numbers repeat.
+    if(new Set(shots.map(s=>s.n)).size<shots.length&&shots.every(s=>s.t)){shots.sort((a,b)=>Date.parse(a.t)-Date.parse(b.t));shots.forEach((s,i)=>s.n=i+1)}
     return shots;}
   function mean(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
   function sd(a){if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(a.length-1))}
