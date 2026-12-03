@@ -240,6 +240,15 @@ details.more>.tbl{padding:0 14px 14px;max-height:560px;overflow:auto}
 .mgc.tgt{border-color:var(--turf-lit)}
 .mf{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px}
 .mf b{font-weight:600}
+.dl{font-family:var(--mono);font-size:10.5px;margin-top:1px}
+.dl.good{color:var(--good)}.dl.bad{color:var(--bad)}.dl.flat{color:var(--faint)}
+.kpi .dl{font-size:11.5px}
+.kpis.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){.kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1050px){.kpis.six{grid-template-columns:repeat(6,minmax(0,1fr))}}
+h3.sub{font:700 14px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.cmp-sel{display:flex;gap:10px;flex-wrap:wrap}
+.cmp-sel label.f{min-width:170px;flex:1 1 170px}
 footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30px}
 </style>
 
@@ -259,6 +268,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30
       <button role="tab" data-tab="course" aria-selected="false">Course</button>
       <button role="tab" data-tab="numbers" aria-selected="false">Numbers</button>
       <button role="tab" data-tab="progress" aria-selected="false">Progress</button>
+      <button role="tab" data-tab="compare" aria-selected="false">Compare</button>
       <button role="tab" data-tab="practice" aria-selected="false">Practice</button>
       <button role="tab" data-tab="add" aria-selected="false" data-edit>Add session</button>
       <button role="tab" data-tab="history" aria-selected="false">History</button>
@@ -483,6 +493,41 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30
     </div>
   </section>
 
+  <!-- COMPARE -->
+  <section data-view="compare" hidden>
+    <div class="stack">
+      <div class="panel">
+        <div class="row spread" style="align-items:end">
+          <div style="min-width:0;flex:1 1 300px"><p class="eyebrow">Session to session</p><h2>What changed</h2><p class="hint" style="margin:0" id="cmpSub"></p></div>
+          <div class="cmp-sel"><label class="f">Before<select id="cmpA"></select></label><label class="f">After<select id="cmpB"></select></label></div>
+        </div>
+      </div>
+      <div id="cmpEmpty" class="panel empty" hidden><b>Need two sessions</b>Add another session to compare.</div>
+      <div id="cmpBody" class="stack">
+        <div class="kpis six" id="cmpKpis"></div>
+        <div class="grid2">
+          <div class="panel"><p class="eyebrow">Moved the right way</p><h2>Biggest gains</h2><div class="ins" id="cmpUp"></div></div>
+          <div class="panel"><p class="eyebrow">Moved the wrong way</p><h2>What slipped</h2><div class="ins" id="cmpDown"></div></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Club by club</p><h2>Side by side</h2>
+          <p class="hint">The later session's number, with the earlier one underneath. Grade and in-play use the Course tab's scoring.</p>
+          <div class="tbl" id="cmpTable"></div><div class="readout" id="cmpTableNote"></div>
+        </div>
+        <div class="panel" id="cmpOverlay">
+          <p class="eyebrow">Overlay</p><h2>Then vs now</h2>
+          <p class="hint">Hollow dots are the earlier session, filled dots the later one. The line runs from the old average to the new one.</p>
+          <div class="chips" id="cmpChips" style="margin-bottom:14px"></div>
+          <div class="grid2">
+            <div style="min-width:0"><h3 class="sub">Where they landed</h3><div class="chartbox" id="cmpDisp"></div></div>
+            <div style="min-width:0"><h3 class="sub">Where you hit the face</h3><div class="faces" id="cmpFaces"></div></div>
+          </div>
+          <div class="readout" id="cmpRead">Tap a dot for that shot.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- PRACTICE -->
   <section data-view="practice" hidden>
     <div class="stack">
@@ -698,7 +743,7 @@ function curveDir(s){let c=s.curve;if(c==null&&s.ftp!=null)c=s.ftp;if(c==null)re
 const SHAPE_NAME={pull:{draw:"Pull draw",straight:"Pull",fade:"Pull fade"},straight:{draw:"Draw",straight:"Straight",fade:"Fade"},push:{draw:"Push draw",straight:"Push",fade:"Push fade"}};
 
 /* ---------- tabs & filter ---------- */
-const TABS=["session","strike","shape","course","numbers","progress","practice","add","history","settings"];
+const TABS=["session","strike","shape","course","numbers","progress","compare","practice","add","history","settings"];
 const FILTER_TABS=["session","strike","shape","numbers"];
 function show(t){if(!TABS.includes(t)||(!canWrite&&(t==="add"||t==="settings")))t="session";tab=t;
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
@@ -723,7 +768,7 @@ function renderFilter(){
     b.addEventListener("click",()=>{club=v;animateNext=true;renderFilter();renderTab()});chips.appendChild(b)});
 }
 function renderTab(){if(!sessions.length&&!["add","settings","history"].includes(tab))return;
-  ({session:renderSession,strike:renderStrike,shape:renderShape,course:renderCourse,numbers:renderNumbers,progress:renderProgress,practice:renderPractice,history:renderHistory,settings:renderSettings,add:()=>{}})[tab]()}
+  ({session:renderSession,strike:renderStrike,shape:renderShape,course:renderCourse,compare:renderCompare,numbers:renderNumbers,progress:renderProgress,practice:renderPractice,history:renderHistory,settings:renderSettings,add:()=>{}})[tab]()}
 
 /* =========================================================
    SESSION: hero + tracers + takeaways
@@ -826,7 +871,7 @@ function renderCards(list,items){items.forEach(i=>{const c=document.createElemen
    STRIKE
    ========================================================= */
 function noShotsNote(box){box.innerHTML='<div class="empty" style="padding:24px 8px">This session was logged as averages, so per-shot views aren\'t available. Import a CSV to see every shot.</div>'}
-function faceSvg(c,ss,size,rd){
+function faceSvg(c,ss,size,rd,ghost){
   const drv=kind(c)==="driver"||kind(c)==="wood";const fw=drv?120:80,fh=drv?60:50;
   const W=size,H=Math.round(size*(drv?0.6:0.7));const sc=(W-28)/fw;const cx=W/2,cy=H/2;
   const s=svg(W,H,size);const X=v=>cx+v*sc,Y=v=>cy-v*sc;
@@ -837,11 +882,14 @@ function faceSvg(c,ss,size,rd){
     for(let gr=-fh/2+6;gr<fh/2-8;gr+=5)el("line",{x1:X(-fw/2+12),x2:X(fw/2-8),y1:Y(gr),y2:Y(gr),stroke:"rgba(238,245,239,.07)","stroke-width":.8},s)}
   el("circle",{cx:X(0),cy:Y(0),r:Math.max(5,7*sc),fill:"rgba(111,211,154,.08)",stroke:"var(--turf-lit)","stroke-width":1.2,"stroke-dasharray":"2 2"},s);
   el("text",{x:6,y:H-6,style:"font-size:10px"},s,"HEEL");el("text",{x:W-6,y:H-6,"text-anchor":"end",style:"font-size:10px"},s,"TOE");
+  const gp=(ghost||[]).filter(x=>x.ix!=null&&x.iy!=null);
+  gp.forEach(x=>{const g=el("circle",{cx:Math.max(5,Math.min(W-5,X(x.ix))),cy:Math.max(5,Math.min(H-5,Y(x.iy))),r:size>320?6.5:5.5,fill:"none",stroke:"var(--muted)","stroke-width":1.5},s);if(rd)bindRead(g,rd,"Before · "+shotLine(x))});
   const pts=ss.filter(x=>x.ix!=null&&x.iy!=null);
   pts.forEach(x=>{const col=sevColor(strikeSev(x.club,x.smash));const px=Math.max(5,Math.min(W-5,X(x.ix))),py=Math.max(5,Math.min(H-5,Y(x.iy)));
     const c2=el("circle",{cx:px,cy:py,r:size>320?7:6,fill:col,"fill-opacity":.9,stroke:"#08110D","stroke-width":1.2},s);if(rd)bindRead(c2,rd,shotLine(x));
-    el("text",{x:px+8,y:py-6,style:"fill:var(--ink);font-size:10px;pointer-events:none"},s,x.n)});
-  if(pts.length){const a=X(mean(vals(pts,"ix"))),b=Y(mean(vals(pts,"iy")));el("path",{d:`M${a-8} ${b}H${a+8}M${a} ${b-8}V${b+8}`,stroke:"var(--ink)","stroke-width":2.2},s)}
+    if(!ghost)el("text",{x:px+8,y:py-6,style:"fill:var(--ink);font-size:10px;pointer-events:none"},s,x.n)});
+  let ga=null;if(gp.length){ga=[X(mean(vals(gp,"ix"))),Y(mean(vals(gp,"iy")))];el("path",{d:`M${ga[0]-8} ${ga[1]}H${ga[0]+8}M${ga[0]} ${ga[1]-8}V${ga[1]+8}`,stroke:"var(--muted)","stroke-width":2,"stroke-dasharray":"2 2"},s)}
+  if(pts.length){const a=X(mean(vals(pts,"ix"))),b=Y(mean(vals(pts,"iy")));if(ga)el("line",{x1:ga[0],y1:ga[1],x2:a,y2:b,stroke:"var(--accent)","stroke-width":2},s);el("path",{d:`M${a-8} ${b}H${a+8}M${a} ${b-8}V${b+8}`,stroke:"var(--ink)","stroke-width":2.2},s)}
   return s;
 }
 function renderStrike(){
@@ -1328,6 +1376,110 @@ function drawMisses(sess,shots,clubs){
     const mx=Math.max(...vals(ss,"carry"));add("Distance:",`play ${stock.toFixed(0)} yds, not your best (${mx.toFixed(0)}). Short ${short}, long ${long} of ${n}.`);
     card.append(head,hl,g,facts);box.appendChild(card)});
   if(!box.children.length)box.innerHTML='<div class="empty">Need at least 3 shots per club.</div>';
+}
+
+/* =========================================================
+   COMPARE: session to session
+   ========================================================= */
+let cmpA=null,cmpB=null,cmpClub="all";
+const CMP_METRICS=[
+ {k:"carry",l:"Carry",d:0,b:"up",e:2,u:" yds"},
+ {k:"carrySd",l:"Carry spread",d:0,b:"down",e:1,f:v=>"±"+v.toFixed(0)},
+ {k:"offline",l:"Avg miss",d:1,b:"abs",e:1.5,f:v=>lr(v)},
+ {k:"smash",l:"Smash",d:2,b:"up",e:0.01},
+ {k:"ix",l:"Strike",d:0,b:"abs",e:2,f:v=>heelToe(v)},
+ {k:"face",l:"Face °",d:1,b:"abs",e:0.4},
+ {k:"ftp",l:"Face→path °",d:1,b:"abs",e:0.4},
+ {k:"aoa",l:"Attack °",d:1,b:"band",e:0.4},
+ {k:"inplay",l:"In play",d:0,b:"up",e:0.05,f:v=>Math.round(v*100)+"%"},
+ {k:"score",l:"Grade",d:0,b:"up",e:3,f:v=>grade(v)+" · "+Math.round(v)}];
+const CMP_SCALE={carry:8,carrySd:5,offline:5,smash:0.04,ix:8,face:2,ftp:2,aoa:2,inplay:0.25,score:15};
+function sessAgg(s){return hasShots(s)?BayParse.aggregate(s.shots):(s.clubs||[]).map(enrich)}
+function cmpRows(s){const out={};sessAgg(s).forEach(a=>{const r=enrich(a);r.carrySd=a.sd&&a.sd.carry!=null?a.sd.carry:null;
+  if(hasShots(s)){const st=clubStats(a.club,s.shots);r.inplay=st.ipPct;r.score=st.score;r.n=st.n}else r.n=a.shots;out[a.club]=r});return out}
+function cmpBetter(m,c,a,b){if(a==null||b==null||!isFinite(a)||!isFinite(b))return null;let d;
+  if(m.b==="up")d=b-a;else if(m.b==="down")d=a-b;else if(m.b==="abs")d=Math.abs(a)-Math.abs(b);
+  else{const t=targetsFor(c).aoa;const dist=v=>v<t[0]?t[0]-v:v>t[1]?v-t[1]:0;d=dist(a)-dist(b)}
+  return Math.abs(d)<m.e?0:d}
+function fmtM(m,v){if(v==null||!isFinite(v))return"–";return m.f?m.f(v):v.toFixed(m.d)+(m.u||"")}
+function deltaEl(m,c,a,b){const sp=document.createElement("div");sp.className="dl";const g=cmpBetter(m,c,a,b);
+  if(g==null){sp.textContent=a==null&&b!=null?"new":"";return sp}
+  sp.classList.add(g>0?"good":g<0?"bad":"flat");sp.textContent=(g>0?"▲ ":g<0?"▼ ":"= ")+"was "+fmtM(m,a);return sp}
+function overallStats(s){const sh=hasShots(s)?s.shots:[];const o={};if(!sh.length)return o;
+  const sm=sh.filter(x=>x.smash!=null);o.solid=sm.length?sm.filter(x=>strikeSev(x.club,x.smash)==="good").length/sm.length:null;
+  const ix=sh.filter(x=>x.ix!=null);o.strike=ix.length?mean(ix.map(x=>Math.abs(x.ix))):null;
+  const nd=sh.filter(x=>!isWoodish(x.club)&&startDir(x));o.pulls=nd.length?nd.filter(x=>startDir(x)==="pull").length/nd.length:null;
+  const fw=[0,0],gr=[0,0];[...new Set(sh.map(x=>x.club))].forEach(c=>{const st=clubStats(c,sh);st.shots.forEach(x=>{const r=inPlay(x,st.stockT);if(r==null)return;const t=isWoodish(c)?fw:gr;t[1]++;if(r)t[0]++})});
+  o.fair=fw[1]?fw[0]/fw[1]:null;o.green=gr[1]?gr[0]/gr[1]:null;o.score=mean(vals(sh,"score"));return o}
+const CMP_OV=[{k:"solid",l:"Solid strikes",b:"up",e:0.03,f:v=>Math.round(v*100)+"%"},{k:"strike",l:"Strike off center",b:"down",e:1,f:v=>v.toFixed(0)+" mm"},{k:"pulls",l:"Iron & wedge pulls",b:"down",e:0.03,f:v=>Math.round(v*100)+"%"},{k:"fair",l:"Fairways",b:"up",e:0.05,f:v=>Math.round(v*100)+"%"},{k:"green",l:"Greens",b:"up",e:0.05,f:v=>Math.round(v*100)+"%"},{k:"score",l:"Trackman score",b:"up",e:1,f:v=>v.toFixed(0)}];
+
+function renderCompare(){
+  const S=realSorted();const ok=S.length>=2;$("#cmpEmpty").hidden=ok;$("#cmpBody").hidden=!ok;
+  if(!S.find(s=>s.id===cmpB))cmpB=S[S.length-1]?.id;if(!S.find(s=>s.id===cmpA))cmpA=(S[S.length-2]||S[0])?.id;
+  const fill=(sel,v)=>{sel.textContent="";S.slice().reverse().forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=fmtDate(s.date)+(hasShots(s)?` · ${s.shots.length} shots`:" · averages");sel.appendChild(o)});if(v)sel.value=v};
+  fill($("#cmpA"),cmpA);fill($("#cmpB"),cmpB);if(!ok)return;
+  const A=S.find(s=>s.id===cmpA),B=S.find(s=>s.id===cmpB);
+  $("#cmpSub").textContent=cmpA===cmpB?"Pick two different sessions.":`${fmtDate(A.date)} → ${fmtDate(B.date)}. ▲ means the number moved the right way, ▼ the wrong way.`;
+  // overall
+  const oa=overallStats(A),ob=overallStats(B);const kp=$("#cmpKpis");kp.textContent="";
+  CMP_OV.forEach(m=>{if(oa[m.k]==null&&ob[m.k]==null)return;const t=kpi(m.l,fmtM(m,ob[m.k]),"","");const d=t.querySelector(".d");d.textContent="";d.appendChild(deltaEl(m,null,oa[m.k],ob[m.k]));kp.appendChild(t)});
+  kp.hidden=!kp.children.length;
+  // rows
+  const RA=cmpRows(A),RB=cmpRows(B);
+  // gains and slips
+  const ch=[];Object.keys(RB).forEach(c=>{if(!RA[c])return;const w=Math.min(1,Math.sqrt(Math.min(RA[c].n||5,RB[c].n||5)/5));
+    CMP_METRICS.forEach(m=>{const a=RA[c][m.k],b=RB[c][m.k];const g=cmpBetter(m,c,a,b);if(!g)return;ch.push({c,m,a,b,z:g/CMP_SCALE[m.k]*w})})});
+  const pick=(list)=>{const per={};return list.filter(x=>{per[x.c]=(per[x.c]||0)+1;return per[x.c]<=2}).slice(0,4)};
+  const ups=pick(ch.filter(x=>x.z>=0.5).sort((a,b)=>b.z-a.z)),downs=pick(ch.filter(x=>x.z<=-0.5).sort((a,b)=>a.z-b.z));
+  const card=x=>({sev:x.z>0?"good":"warn",t:`${x.c} ${x.m.l.replace(" °","").toLowerCase()}: ${fmtM(x.m,x.a)} → ${fmtM(x.m,x.b)}`,ev:`${RA[x.c].n||"–"} shots before, ${RB[x.c].n||"–"} after`});
+  const up=$("#cmpUp"),dn=$("#cmpDown");up.textContent="";dn.textContent="";
+  if(ups.length)renderCards(up,ups.map(card));else up.innerHTML='<div class="empty">No clear gains yet.</div>';
+  if(downs.length)renderCards(dn,downs.map(card));else dn.innerHTML='<div class="empty">Nothing slipped.</div>';
+  // table
+  const box=$("#cmpTable");box.textContent="";const clubsB=Object.keys(RB).sort((a,b)=>idx(a)-idx(b));const allClubs=[...new Set([...Object.keys(RA),...clubsB])].sort((a,b)=>idx(a)-idx(b));
+  const t=document.createElement("table");const hr=document.createElement("tr");["Club",...CMP_METRICS.map(m=>m.l)].forEach(h=>{const th=document.createElement("th");th.textContent=h;hr.appendChild(th)});const thd=document.createElement("thead");thd.appendChild(hr);t.appendChild(thd);
+  const tb=document.createElement("tbody");clubsB.forEach(c=>{const tr=document.createElement("tr");const td0=document.createElement("td");td0.innerHTML='<span class="sw"></span>';td0.firstChild.style.background=clubColor(c,allClubs);td0.appendChild(document.createTextNode(c));tr.appendChild(td0);
+    CMP_METRICS.forEach(m=>{const td=document.createElement("td");const v=document.createElement("div");v.textContent=fmtM(m,RB[c][m.k]);td.appendChild(v);td.appendChild(deltaEl(m,c,RA[c]?RA[c][m.k]:null,RB[c][m.k]));tr.appendChild(td)});tb.appendChild(tr)});
+  t.appendChild(tb);box.appendChild(t);
+  const gone=Object.keys(RA).filter(c=>!RB[c]);$("#cmpTableNote").textContent=gone.length?`Not hit in the later session: ${gone.join(", ")}.`:"";
+  // overlays
+  const ovOk=hasShots(A)&&hasShots(B);$("#cmpOverlay").hidden=!ovOk;if(!ovOk)return;
+  const both=allClubs.filter(c=>A.shots.some(x=>x.club===c)&&B.shots.some(x=>x.club===c));if(cmpClub!=="all"&&!both.includes(cmpClub))cmpClub="all";
+  const chips=$("#cmpChips");chips.textContent="";[["all","All clubs"],...both.map(c=>[c,c])].forEach(([v,l])=>{const b=document.createElement("button");b.type="button";b.className="chip-btn";b.setAttribute("aria-pressed",cmpClub===v);
+    if(v!=="all"){const i=document.createElement("i");i.style.background=clubColor(v,allClubs);b.appendChild(i)}b.appendChild(document.createTextNode(l));b.addEventListener("click",()=>{cmpClub=v;renderCompare()});chips.appendChild(b)});
+  drawCmpDisp(A,B,allClubs,both);drawCmpFaces(A,B,allClubs,both);
+}
+$("#cmpA").addEventListener("change",e=>{cmpA=e.target.value;renderCompare()});
+$("#cmpB").addEventListener("change",e=>{cmpB=e.target.value;renderCompare()});
+function drawCmpDisp(A,B,clubs,both){
+  const box=$("#cmpDisp");box.textContent="";const rd=$("#cmpRead");const sel=c=>cmpClub==="all"?both.includes(c):c===cmpClub;
+  const sa=A.shots.filter(x=>sel(x.club)&&x.carry!=null&&x.off!=null),sb=B.shots.filter(x=>sel(x.club)&&x.carry!=null&&x.off!=null);const all=sa.concat(sb);
+  if(!all.length)return emptyBox(box,"No shots to compare.");
+  const W=480,H=440,pL=42,pR=12,pT=12,pB=30;const maxC=Math.max(...all.map(s=>s.carry));const minC=cmpClub==="all"?0:Math.max(0,Math.min(...all.map(s=>s.carry))-20);
+  const yT=niceTicks(minC,maxC*1.04,5);const y0=yT[0],y1=yT[yT.length-1];const xr=Math.max(15,...all.map(s=>Math.abs(s.off)))*1.12;const xT=niceTicks(-xr,xr,4);const xm=Math.max(Math.abs(xT[0]),xT[xT.length-1]);
+  const s=svg(W,H,620);const X=v=>pL+(v+xm)/(2*xm)*(W-pL-pR);const Y=v=>H-pB-(v-y0)/(y1-y0)*(H-pT-pB);
+  el("rect",{x:X(-10),y:pT,width:X(10)-X(-10),height:H-pT-pB,fill:"rgba(111,211,154,.08)"},s);
+  yT.forEach(t=>{el("line",{x1:pL,x2:W-pR,y1:Y(t),y2:Y(t),stroke:"var(--line)"},s);el("text",{x:pL-6,y:Y(t)+4,"text-anchor":"end"},s,t)});
+  xT.forEach(t=>el("text",{x:X(t),y:H-pB+16,"text-anchor":"middle"},s,t>0?"R"+t:t<0?"L"+(-t):"0"));
+  el("line",{x1:X(0),x2:X(0),y1:pT,y2:H-pB,stroke:"var(--faint)","stroke-dasharray":"3 4"},s);
+  sa.forEach(x=>{const c=el("circle",{cx:X(x.off),cy:Y(x.carry),r:5,fill:"none",stroke:clubColor(x.club,clubs),"stroke-width":1.6,"stroke-opacity":.75},s);bindRead(c,rd,"Before · "+shotLine(x))});
+  sb.forEach(x=>{const c=el("circle",{cx:X(x.off),cy:Y(x.carry),r:5.5,fill:clubColor(x.club,clubs),"fill-opacity":.95,stroke:"#08110D","stroke-width":1.2},s);bindRead(c,rd,"After · "+shotLine(x))});
+  [...new Set(sb.map(x=>x.club))].forEach(c=>{const pa=sa.filter(x=>x.club===c),pb=sb.filter(x=>x.club===c);if(!pa.length||!pb.length)return;
+    const a=[X(mean(vals(pa,"off"))),Y(mean(vals(pa,"carry")))],b=[X(mean(vals(pb,"off"))),Y(mean(vals(pb,"carry")))];
+    el("circle",{cx:a[0],cy:a[1],r:8,fill:"none",stroke:"var(--muted)","stroke-width":1.6,"stroke-dasharray":"3 2"},s);
+    el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"var(--ink)","stroke-width":1.6},s);
+    el("circle",{cx:b[0],cy:b[1],r:9,fill:"none",stroke:"var(--ink)","stroke-width":2},s);
+    el("text",{x:b[0]+12,y:b[1]-8,style:"fill:var(--ink);font-weight:500"},s,c)});
+  box.appendChild(s);
+}
+function drawCmpFaces(A,B,clubs,both){
+  const box=$("#cmpFaces");box.textContent="";const rd=$("#cmpRead");const cl=cmpClub==="all"?both:[cmpClub];
+  box.style.gridTemplateColumns=cl.length===1?"minmax(0,1fr)":"repeat(auto-fill,minmax(200px,1fr))";
+  cl.forEach(c=>{const pa=A.shots.filter(x=>x.club===c),pb=B.shots.filter(x=>x.club===c);if(!pa.some(x=>x.ix!=null)&&!pb.some(x=>x.ix!=null))return;
+    const fig=document.createElement("figure");const cap=document.createElement("figcaption");const b=document.createElement("b");b.textContent=c;cap.appendChild(b);fig.appendChild(cap);
+    fig.appendChild(faceSvg(c,pb,cl.length===1?440:240,rd,pa));
+    const info=document.createElement("figcaption");info.textContent=`${heelToe(mean(vals(pa,"ix")))} → ${heelToe(mean(vals(pb,"ix")))}`;fig.appendChild(info);box.appendChild(fig)});
+  if(!box.children.length)box.innerHTML='<div class="empty">No strike data for these clubs.</div>';
 }
 
 /* ---------- history ---------- */
