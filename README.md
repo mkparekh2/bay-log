@@ -30,6 +30,12 @@ Sessions are only ever added. No session file is overwritten, so the full histor
 
 3. Upload `session-<date>.json` (and optionally `raw-<date>.csv`) with **Add file → Upload files**. GitHub Pages redeploys in about a minute and the page picks up the new file on its own.
 
+## On-course rounds (TheGrint)
+
+`rounds.json` holds every round from TheGrint: score, differential, putts, fairways and greens, plus hole-by-hole par, score, putts, tee-shot result and penalties where TheGrint has them. It powers the Rounds tab and the "On the course" cards on the Practice tab.
+
+TheGrint has no export, so rounds are synced through the Claude browser: sign in to thegrint.com there, ask Claude to "sync my Grint rounds", and it runs `grint-sync.js` on the score page. The script only reads, only uses the My Scores list, and keeps hole detail only for scorecards whose User field is you.
+
 ## Deploying
 
 Settings → Pages → Source: **Deploy from a branch** → Branch: `main`, folder `/ (root)`.
