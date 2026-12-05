@@ -1,4 +1,4 @@
-# Bay Log
+# EagleEye
 
 Trackman practice tracker for 5 Iron Golf sessions: ball-flight tracers, clubface strike maps, shot shape, dispersion, delivery numbers, progress over time, and drills matched to the data.
 

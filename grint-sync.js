@@ -1,4 +1,4 @@
-// TheGrint → Bay Log round sync (read-only).
+// TheGrint → EagleEye round sync (read-only).
 //
 // How it's used: Claude opens https://thegrint.com/score in the Claude browser
 // (signed in as the player), scrolls the list until every round has loaded, then
