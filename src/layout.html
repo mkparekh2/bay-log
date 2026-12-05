@@ -17,7 +17,8 @@
       <div class="goal" id="goalBox"></div>
     </div>
     <nav class="tabs" role="tablist" id="tabs">
-      <button role="tab" data-tab="session" aria-selected="true">Session</button>
+      <button role="tab" data-tab="home" aria-selected="true">Home</button>
+      <button role="tab" data-tab="session" aria-selected="false">Session</button>
       <button role="tab" data-tab="strike" aria-selected="false">Strike</button>
       <button role="tab" data-tab="shape" aria-selected="false">Shape</button>
       <button role="tab" data-tab="course" aria-selected="false">Course</button>
@@ -42,7 +43,55 @@
   <div id="emptyAll" class="panel empty" hidden><b>No sessions yet</b><span id="emptyMsg">Import a SwingSync CSV from the Add session tab.</span></div>
 
   <!-- SESSION -->
-  <section data-view="session">
+  <section data-view="home">
+    <div id="homeEmpty" class="panel empty" hidden><b>Welcome to EagleEye</b><span>Import a Trackman session or sync your TheGrint rounds to build your dashboard.</span></div>
+    <div id="homeBody" class="stack">
+      <div class="hero">
+        <div class="hero-in">
+          <div style="min-width:0">
+            <p class="eyebrow" id="homeAsOf">Your game</p>
+            <div class="hcp"><div class="hcp-v" id="homeHcp">–</div><div class="hcp-s" id="homeHcpSub"></div></div>
+            <div class="hgoal" id="homeGoal"></div>
+            <div class="stats" id="homeStats"></div>
+          </div>
+          <div class="home-trend">
+            <div class="tracer-bar"><span>Handicap index &amp; practice · 12 months</span></div>
+            <div class="chartbox" id="homeTrend"></div><div class="readout" id="homeTrendRead"></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <p class="eyebrow">Game scorecard</p><h2>How each part of your game stacks up</h2><p class="hint" id="homeCardSub"></p>
+          <div class="sc" id="homeCard"></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Where the strokes are</p><h2>Your top priorities</h2><p class="hint">Pulled from your rounds and your latest Trackman session.</p>
+          <div class="ins" id="homePri"></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <div class="row spread" style="align-items:baseline"><div><p class="eyebrow">Your bag</p><h2>Stock carry &amp; reliability</h2></div><button type="button" class="btn small ghost" data-go="course">Course tab →</button></div>
+          <p class="hint">Bar: your typical carry window (middle 60% of shots). Tick: stock carry. Letter: reliability grade.</p>
+          <div class="bag" id="homeBag"></div>
+        </div>
+        <div class="stack" style="gap:18px">
+          <div class="panel">
+            <div class="row spread" style="align-items:baseline"><div><p class="eyebrow">Ball striking</p><h2>Latest session</h2></div><button type="button" class="btn small ghost" data-go="compare">Compare →</button></div>
+            <p class="hint" id="homeStrikeSub"></p>
+            <div class="kpis home-k" id="homeStrike"></div>
+          </div>
+          <div class="panel">
+            <p class="eyebrow">Recent activity</p><h2>Rounds and sessions</h2>
+            <div class="feed" id="homeFeed"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="session" hidden>
     <div class="stack">
       <div class="hero">
         <div class="hero-in">

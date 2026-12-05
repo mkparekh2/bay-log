@@ -30,6 +30,7 @@ const MODULES = [
   "tabs/compare.js",       // Compare: session to session
   "tabs/course-wedges.js", // Course: wedge matrix
   "tabs/rounds.js",        // Rounds: TheGrint
+  "tabs/home.js",          // Home: whole-game dashboard
   "tabs/history.js",       // History
   "tabs/log.js",           // Add session: manual entry
   "tabs/import.js",        // Add session: CSV import

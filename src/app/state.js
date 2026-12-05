@@ -1,7 +1,7 @@
 /* ---------- state ---------- */
 let sessions=[];let settings={handicap:"",goal:"",hand:"R"};
 let db=null,canWrite=false,mode="loading",sampleFn=null;
-let curId=null,club="all",tab="session",shotSort={k:"n",dir:1},animateNext=true;
+let curId=null,club="all",tab="home",shotSort={k:"n",dir:1},animateNext=true;
 const $=s=>document.querySelector(s);
 const num=v=>(v===""||v==null||isNaN(+v))?null:+v;
 function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,2600)}

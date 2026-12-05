@@ -1,11 +1,11 @@
 /* ---------- tabs & filter ---------- */
-const TABS=["session","strike","shape","course","numbers","progress","compare","rounds","practice","add","history","settings"];
+const TABS=["home","session","strike","shape","course","numbers","progress","compare","rounds","practice","add","history","settings"];
 const FILTER_TABS=["session","strike","shape","numbers"];
-function show(t){if(!TABS.includes(t)||(!canWrite&&(t==="add"||t==="settings")))t="session";tab=t;
+function show(t){if(!TABS.includes(t)||(!canWrite&&(t==="add"||t==="settings")))t="home";tab=t;
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
-  document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==t||(!sessions.length&&!["add","settings","history","rounds"].includes(t)));
+  document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==t||(!sessions.length&&!["home","add","settings","history","rounds"].includes(t)));
   $("#filterbar").hidden=!FILTER_TABS.includes(t)||!sessions.length;
-  $("#emptyAll").hidden=!!sessions.length||["add","settings","rounds"].includes(t);
+  $("#emptyAll").hidden=!!sessions.length||["home","add","settings","rounds"].includes(t);
   renderTab();}
 function go(t){show(t);try{history.replaceState(null,"","#"+t)}catch(_){};window.scrollTo({top:0})}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
@@ -23,6 +23,7 @@ function renderFilter(){
     b.appendChild(document.createTextNode(l));if(v!=="all"&&hasShots(c)){const ct=document.createElement("span");ct.className="ct";ct.textContent=all.filter(s=>s.club===v).length;b.appendChild(ct)}
     b.addEventListener("click",()=>{club=v;animateNext=true;renderFilter();renderTab()});chips.appendChild(b)});
 }
-function renderTab(){if(!sessions.length&&!["add","settings","history","rounds"].includes(tab))return;
-  ({session:renderSession,strike:renderStrike,shape:renderShape,course:renderCourse,compare:renderCompare,rounds:renderRounds,numbers:renderNumbers,progress:renderProgress,practice:renderPractice,history:renderHistory,settings:renderSettings,add:()=>{}})[tab]()}
+function renderTab(){if(!sessions.length&&!["home","add","settings","history","rounds"].includes(tab))return;
+  ({home:renderHome,session:renderSession,strike:renderStrike,shape:renderShape,course:renderCourse,compare:renderCompare,rounds:renderRounds,numbers:renderNumbers,progress:renderProgress,practice:renderPractice,history:renderHistory,settings:renderSettings,add:()=>{}})[tab]()}
 
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));

@@ -1,6 +1,6 @@
 # EagleEye
 
-Trackman practice tracker for 5 Iron Golf sessions: ball-flight tracers, clubface strike maps, shot shape, dispersion, delivery numbers, progress over time, and drills matched to the data.
+Golf tracker for 5 Iron Golf Trackman sessions and TheGrint rounds. The Home tab summarizes your whole game; the other tabs cover ball-flight tracers, clubface strike maps, shot shape, dispersion, delivery numbers, progress over time, and drills matched to the data.
 
 **Live site:** https://mkparekh2.github.io/bay-log/
 
@@ -27,7 +27,7 @@ src/
     storage.js          loading/saving (Claude database, repo files, local)
     boot.js             start-up
   tabs/                 one file per tab (or tab section)
-    session.js  strike.js  shape.js  shape-misses.js  course.js  course-wedges.js
+    home.js  session.js  strike.js  shape.js  shape-misses.js  course.js  course-wedges.js
     numbers.js  progress.js  compare.js  rounds.js  practice.js
     history.js  log.js  import.js  settings.js
 tools/
