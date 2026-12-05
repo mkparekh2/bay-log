@@ -1,24 +1,24 @@
 #!/usr/bin/env node
 // Add a SwingSync / Trackman CSV export to the site.
 //
-//   node add-session.js path/to/export.csv [--date 2026-12-08] [--focus "driver strike"] [--bay "5 Iron Baltimore"]
+//   node tools/add-session.js path/to/export.csv [--date 2026-12-08] [--focus "driver strike"] [--bay "5 Iron Baltimore"]
 //
-// Writes session-<date>.json next to index.html (never overwrites; adds -2, -3
+// Writes session-<date>.json at the repo root (never overwrites; adds -2, -3
 // for a second session the same day), saves a copy of the CSV as
 // raw-<date>.csv, and refreshes manifest.json. Uses the same parser as the page
-// (read from index.html), so the site and this script always agree.
+// (src/parse.js), so the site and this script always agree.
 const fs = require("fs");
 const path = require("path");
 
-const root = __dirname;
+const root = path.join(__dirname, "..");
 const args = process.argv.slice(2);
 const csvPath = args.find(a => !a.startsWith("--") && !args[args.indexOf(a) - 1]?.startsWith("--"));
-if (!csvPath) { console.error("Usage: node add-session.js export.csv [--date YYYY-MM-DD] [--focus text] [--bay text]"); process.exit(1); }
+if (!csvPath) { console.error("Usage: node tools/add-session.js export.csv [--date YYYY-MM-DD] [--focus text] [--bay text]"); process.exit(1); }
 const opt = k => { const i = args.indexOf("--" + k); return i >= 0 ? args[i + 1] : undefined; };
 
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const block = html.match(/\/\*PARSE-START\*\/([\s\S]*?)\/\*PARSE-END\*\//);
-if (!block) { console.error("Parser block not found in index.html"); process.exit(1); }
+const parser = fs.readFileSync(path.join(root, "src", "parse.js"), "utf8");
+const block = parser.match(/\/\*PARSE-START\*\/([\s\S]*?)\/\*PARSE-END\*\//);
+if (!block) { console.error("Parser block not found in src/parse.js"); process.exit(1); }
 const BayParse = new Function(block[1] + "; return BayParse;")();
 
 let settings = { hand: "R" };

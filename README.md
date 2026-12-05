@@ -6,16 +6,41 @@ Trackman practice tracker for 5 Iron Golf sessions: ball-flight tracers, clubfac
 
 ## How it works
 
-One self-contained `index.html` with no build step, no backend and no folders. The page finds every `session-*.json` file in the repo and draws the dashboard from them.
+The site is one built `index.html` with no backend. It finds every `session-*.json` file in the repo and draws the dashboard from them. The code lives in `src/`, split by tab, and `node build.js` stitches it into `index.html`. GitHub Pages serves the built file, so there's nothing to build on GitHub's side.
 
 ```
-index.html             the site
-session-<date>.json    one file per session (every shot, plus club averages)
-raw-<date>.csv         the original SwingSync export, kept for reference
-manifest.json          list of session files (backup if the GitHub API is unavailable)
-settings.json          handicap, goal, handedness
-add-session.js         turns a CSV export into a session file
+index.html              the site (built from src/, don't edit by hand)
+build.js                node build.js → rebuilds index.html
+src/
+  layout.html           page markup: header, tabs, each tab's panel
+  styles.css            all styling (night-range theme)
+  parse.js              SwingSync/Trackman CSV parser (shared with tools/add-session.js)
+  app/                  shared pieces
+    clubs.js            club list, ordering, metric labels
+    state.js            app state and helpers
+    svg.js              chart drawing helpers
+    nav.js              tab switching and session filter
+    findings.js         shot-level findings used across tabs
+    targets-base.js     reference ranges
+    targets.js          personalized target ranges
+    coach.js            Ask Claude coach
+    storage.js          loading/saving (Claude database, repo files, local)
+    boot.js             start-up
+  tabs/                 one file per tab (or tab section)
+    session.js  strike.js  shape.js  shape-misses.js  course.js  course-wedges.js
+    numbers.js  progress.js  compare.js  rounds.js  practice.js
+    history.js  log.js  import.js  settings.js
+tools/
+  add-session.js        turns a CSV export into a session file
+  grint-sync.js         read-only TheGrint round sync (run in the Claude browser)
+session-<date>.json     one file per session (every shot, plus club averages)
+raw-<date>.csv          the original SwingSync export, kept for reference
+rounds.json             on-course rounds from TheGrint
+manifest.json           list of session files (backup if the GitHub API is unavailable)
+settings.json           handicap, goal, handedness
 ```
+
+The app files share one scope and load in the order listed in `build.js`, so a new tab means a new file in `src/tabs/` plus one line in `MODULES`.
 
 Sessions are only ever added. No session file is overwritten, so the full history stays in the repo.
 
@@ -25,7 +50,7 @@ Sessions are only ever added. No session file is overwritten, so the full histor
 2. Send the CSV to Claude for the new `session-<date>.json`, or run:
 
    ```
-   node add-session.js ~/Downloads/export.csv --focus "driver strike"
+   node tools/add-session.js ~/Downloads/export.csv --focus "driver strike"
    ```
 
 3. Upload `session-<date>.json` (and optionally `raw-<date>.csv`) with **Add file → Upload files**. GitHub Pages redeploys in about a minute and the page picks up the new file on its own.
@@ -34,7 +59,7 @@ Sessions are only ever added. No session file is overwritten, so the full histor
 
 `rounds.json` holds every round from TheGrint: score, differential, putts, fairways and greens, plus hole-by-hole par, score, putts, tee-shot result and penalties where TheGrint has them. It powers the Rounds tab and the "On the course" cards on the Practice tab.
 
-TheGrint has no export, so rounds are synced through the Claude browser: sign in to thegrint.com there, ask Claude to "sync my Grint rounds", and it runs `grint-sync.js` on the score page. The script only reads, only uses the My Scores list, and keeps hole detail only for scorecards whose User field is you.
+TheGrint has no export, so rounds are synced through the Claude browser: sign in to thegrint.com there, ask Claude to "sync my Grint rounds", and it runs `tools/grint-sync.js` on the score page. The script only reads, only uses the My Scores list, and keeps hole detail only for scorecards whose User field is you.
 
 ## Deploying
 

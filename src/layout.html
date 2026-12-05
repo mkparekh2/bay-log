@@ -1,0 +1,447 @@
+<title>EagleEye</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/*@include styles.css*/
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#152A21" stroke="#2E4A3B"/><path d="M5 17 Q17 6 29 17 Q17 28 5 17Z" fill="none" stroke="#6FD39A" stroke-width="1.8" stroke-linejoin="round"/><circle cx="17" cy="17" r="5.2" fill="none" stroke="#FFB547" stroke-width="1.8"/><circle cx="17" cy="17" r="2.6" fill="#EEF5EF"/><circle cx="16.2" cy="16.3" r=".55" fill="#9FB3A6"/><circle cx="17.8" cy="17.4" r=".55" fill="#9FB3A6"/></svg>
+        <div><h1>Eagle<span>Eye</span></h1><div class="sub">5 Iron · Trackman</div></div>
+      </div>
+      <div class="goal" id="goalBox"></div>
+    </div>
+    <nav class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="session" aria-selected="true">Session</button>
+      <button role="tab" data-tab="strike" aria-selected="false">Strike</button>
+      <button role="tab" data-tab="shape" aria-selected="false">Shape</button>
+      <button role="tab" data-tab="course" aria-selected="false">Course</button>
+      <button role="tab" data-tab="numbers" aria-selected="false">Numbers</button>
+      <button role="tab" data-tab="progress" aria-selected="false">Progress</button>
+      <button role="tab" data-tab="compare" aria-selected="false">Compare</button>
+      <button role="tab" data-tab="rounds" aria-selected="false">Rounds</button>
+      <button role="tab" data-tab="practice" aria-selected="false">Practice</button>
+      <button role="tab" data-tab="add" aria-selected="false" data-edit>Add session</button>
+      <button role="tab" data-tab="history" aria-selected="false">History</button>
+      <button role="tab" data-tab="settings" aria-selected="false" data-edit>Settings</button>
+    </nav>
+    <div class="filterbar" id="filterbar">
+      <select id="sessSel" aria-label="Session"></select>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<main>
+  <div id="emptyAll" class="panel empty" hidden><b>No sessions yet</b><span id="emptyMsg">Import a SwingSync CSV from the Add session tab.</span></div>
+
+  <!-- SESSION -->
+  <section data-view="session">
+    <div class="stack">
+      <div class="hero">
+        <div class="hero-in">
+          <div style="min-width:0">
+            <p class="eyebrow" id="heroEyebrow">Latest session</p>
+            <div class="date" id="heroDate">—</div>
+            <div class="stats" id="heroStats"></div>
+            <div class="callouts" id="heroCallouts"></div>
+          </div>
+          <div class="tracers">
+            <div class="tracer-top">
+              <div class="tracer-bar"><span>Ball flight · from above</span><button class="btn small ghost" id="replay" type="button">Replay</button></div>
+              <div id="tracerTop"></div>
+            </div>
+            <div class="tracer-side">
+              <div class="tracer-bar"><span>Ball flight · from the side</span></div>
+              <div id="tracerSide"></div>
+            </div>
+            <div class="readout" id="tracerRead">Tap a landing spot for that shot.</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Read of the session</p>
+        <h2>What stands out</h2>
+        <p class="hint">Patterns across the shots in view. Pick a club above to focus on it.</p>
+        <div class="ins two" id="takeaways"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STRIKE -->
+  <section data-view="strike" hidden>
+    <div class="stack">
+      <div class="panel">
+        <p class="eyebrow">Clubface</p>
+        <h2>Where you hit every shot</h2>
+        <p class="hint">Viewed from the front of the club, heel on the left. Each dot is one ball, numbered in the order you hit it, colored by smash against that club's target: <span style="color:var(--good)">solid</span>, <span style="color:var(--warn)">slightly off</span>, <span style="color:var(--bad)">costing distance</span>. The cross is your average strike; the dashed ring is the sweet spot.</p>
+        <div class="faces" id="faces"></div>
+        <div class="readout" id="faceRead"></div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <p class="eyebrow">Strike vs distance</p>
+          <h2>What heel contact costs</h2>
+          <p class="hint">Each shot's strike position (heel to toe) against its carry. Shows how much distance leaves with off-center contact.</p>
+          <div class="chartbox" id="strikeCarry"></div>
+          <div class="readout" id="scRead"></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Turf interaction</p>
+          <h2>Low point and loft</h2>
+          <p class="hint">Where the club bottomed out relative to the ball, and the loft you actually delivered. Irons want the low point ahead of the ball.</p>
+          <div class="chartbox" id="lpChart"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHAPE -->
+  <section data-view="shape" hidden>
+    <div class="stack">
+      <div class="grid2">
+        <div class="panel">
+          <p class="eyebrow">Shot shape</p>
+          <h2>Start line × curve</h2>
+          <p class="hint">Where each ball started and which way it curved. The outlined box is a straight shot.</p>
+          <div class="matrix" id="shapeMatrix"></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Ball-flight laws</p>
+          <h2>Face and path</h2>
+          <p class="hint">Face to target sets the start line; face to path sets the curve. The shaded box is the window for a straight shot.</p>
+          <div class="chartbox" id="ftpChart"></div>
+          <div class="readout" id="ftpRead"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Miss tendencies</p>
+        <h2>How each club misses</h2>
+        <p class="hint">Where the misses go (left or right of a ±4% window, short or long of your stock carry), the likely cause from your face, path and strike numbers, and how to aim around it.</p>
+        <div class="miss-grid" id="misses"></div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Dispersion</p>
+        <h2>Where they landed</h2>
+        <p class="hint">Carry and offline for every shot, looking down the range. Rings show each club's average, ovals its typical spread.</p>
+        <div class="chartbox" id="dispChart"></div>
+        <div class="readout" id="dispRead">Tap a dot for that shot.</div>
+        <div class="legend" id="dispLegend"></div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Trackman</p>
+        <h2>How Trackman labeled them</h2>
+        <div class="chartbox" id="clsChart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COURSE -->
+  <section data-view="course" hidden>
+    <div class="stack">
+      <div class="panel">
+        <div class="row spread" style="align-items:end">
+          <div style="min-width:0"><p class="eyebrow">Take it to the course</p><h2>Your playing distances</h2><p class="hint" style="margin:0" id="courseScopeNote"></p></div>
+          <select id="courseScope" aria-label="Sessions to use"></select>
+        </div>
+      </div>
+      <div id="courseEmpty" class="panel empty" hidden><b>No shot data yet</b>Import a CSV to build your yardages.</div>
+      <div id="courseBody" class="stack">
+        <div class="panel">
+          <p class="eyebrow">Yardage book</p>
+          <h2>Stock and safe carries</h2>
+          <p class="hint">The thick tick is your stock carry (your middle shot). The shaded bar covers your middle 60% of shots, the thin line 80%. "At 80%" is the carry you reach 4 times out of 5: use it when you have to clear something. Simulator numbers assume calm, normal conditions.</p>
+          <div class="chartbox" id="yardBook"></div>
+          <div class="tbl" id="yardTable" style="margin-top:14px"></div>
+        </div>
+        <div class="panel" id="wPanel">
+          <p class="eyebrow">Inside 130</p>
+          <h2>Wedge matrix</h2>
+          <p class="hint">Stock carry for each wedge at three swing lengths. Swing length is worked out from each shot's club and ball speed compared with your full swings with that club, so there's nothing to tag. Dashed cells are estimates (about 83% and 63% of full carry) until you hit those swings: next visit, hit 5 balls each at 9 o'clock and 10:30 with every wedge.</p>
+          <div class="wm" id="wMatrix"></div>
+          <div class="readout" id="wRead"></div>
+          <h3 class="sub" style="margin-top:18px">Your wedge distances on one line</h3>
+          <div class="chartbox" id="wLadder"></div>
+          <div class="readout" id="wLadderNote"></div>
+          <h3 class="sub" style="margin-top:18px">What to hit</h3>
+          <div class="wlook"><label class="f" for="wTarget">Carry needed (yds)</label><input id="wTarget" type="number" inputmode="numeric" min="20" max="150" value="80"></div>
+          <div class="wres" id="wRes"></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Which club to trust</p>
+          <h2>Club reliability</h2>
+          <p class="hint">A 0–100 score per club: distance control (carry spread) 35%, accuracy (fairways or greens hit) 40%, strike quality 25%. A is 85+, B 75+, C 65+, D 50+.</p>
+          <div class="rel-grid" id="relCards"></div>
+          <div class="readout" id="relNote"></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Virtual fairway and green</p>
+          <h2>Would it have been in play?</h2>
+          <p class="hint">Every shot dropped onto a real-sized target, aimed down the target line. White dots are in play, red are misses.</p>
+          <div class="kpis" id="virtualSum" style="margin-bottom:14px"></div>
+          <div class="vt-grid" id="virtual"></div>
+          <div class="readout" id="virtualRead">Tap a dot for that shot.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUMBERS -->
+  <section data-view="numbers" hidden>
+    <div class="stack">
+      <div class="panel">
+        <p class="eyebrow">Built for your swing speed</p>
+        <h2>Your target ranges</h2>
+        <p class="hint">Your averages against targets set for your club speed. <span style="color:var(--good)">Green</span> is in range, <span style="color:var(--warn)">amber</span> close, <span style="color:var(--bad)">red</span> well outside. The small numbers are the target.</p>
+        <div class="tbl" id="targetsTable"></div>
+        <div class="readout" id="targetsNote"></div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <p class="eyebrow">Impact</p>
+          <h2>Delivery</h2>
+          <p class="hint">What the club did at impact. Dot is the average, bar is ±1 standard deviation, shaded band is the typical target.</p>
+          <div class="chartbox" id="deliveryChart"></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Launch window</p>
+          <h2>Launch and spin</h2>
+          <p class="hint">Each club should form its own tight cluster.</p>
+          <div class="chartbox" id="lsChart"></div>
+          <div class="readout" id="lsRead"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Sequence</p>
+        <h2>Shot by shot</h2>
+        <p class="hint">Carry (dots) and offline (bars: right above the line, left below) in the order you hit them.</p>
+        <div class="chartbox" id="seqChart"></div>
+        <div class="readout" id="seqRead"></div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Averages</p>
+        <h2>Club by club</h2>
+        <p class="hint">Average with spread (±). Spin loft is delivered loft minus attack angle.</p>
+        <div class="tbl" id="avgTable"></div>
+      </div>
+      <details class="more" id="allShots"><summary>Show all shots</summary><div class="tbl" id="shotTable"></div></details>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section data-view="progress" hidden>
+    <div class="stack">
+      <div class="kpis" id="kpis"></div>
+      <div class="panel">
+        <div class="row spread">
+          <div><p class="eyebrow">Over time</p><h2>Trend</h2><p class="hint" style="margin:0">One club, one number, every session.</p></div>
+          <div class="row"><select id="trendClub" aria-label="Club"></select><select id="trendMetric" aria-label="Metric"></select></div>
+        </div>
+        <div class="chartbox" id="trendChart" style="margin-top:12px"></div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <p class="eyebrow">Latest session</p>
+          <h2>Gapping</h2>
+          <p class="hint">Carry (solid) and total (light) by club. Flags mark overlaps under 6 yds or holes over 18 yds per club.</p>
+          <div class="chartbox" id="gapChart"></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Latest session</p>
+          <h2>Average landing spots</h2>
+          <p class="hint">Each club's average carry and offline. Color shows curve: <span style="color:var(--turf-lit)">straight</span>, <span style="color:var(--warn)">fade side</span>, <span style="color:var(--k6)">draw side</span>.</p>
+          <div class="chartbox" id="rangeChart"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section data-view="compare" hidden>
+    <div class="stack">
+      <div class="panel">
+        <div class="row spread" style="align-items:end">
+          <div style="min-width:0;flex:1 1 300px"><p class="eyebrow">Session to session</p><h2>What changed</h2><p class="hint" style="margin:0" id="cmpSub"></p></div>
+          <div class="cmp-sel"><label class="f">Before<select id="cmpA"></select></label><label class="f">After<select id="cmpB"></select></label></div>
+        </div>
+      </div>
+      <div id="cmpEmpty" class="panel empty" hidden><b>Need two sessions</b>Add another session to compare.</div>
+      <div id="cmpBody" class="stack">
+        <div class="kpis six" id="cmpKpis"></div>
+        <div class="grid2">
+          <div class="panel"><p class="eyebrow">Moved the right way</p><h2>Biggest gains</h2><div class="ins" id="cmpUp"></div></div>
+          <div class="panel"><p class="eyebrow">Moved the wrong way</p><h2>What slipped</h2><div class="ins" id="cmpDown"></div></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Club by club</p><h2>Side by side</h2>
+          <p class="hint">The later session's number, with the earlier one underneath. Grade and in-play use the Course tab's scoring.</p>
+          <div class="tbl" id="cmpTable"></div><div class="readout" id="cmpTableNote"></div>
+        </div>
+        <div class="panel" id="cmpOverlay">
+          <p class="eyebrow">Overlay</p><h2>Then vs now</h2>
+          <p class="hint">Hollow dots are the earlier session, filled dots the later one. The line runs from the old average to the new one.</p>
+          <div class="chips" id="cmpChips" style="margin-bottom:14px"></div>
+          <div class="grid2">
+            <div style="min-width:0"><h3 class="sub">Where they landed</h3><div class="chartbox" id="cmpDisp"></div></div>
+            <div style="min-width:0"><h3 class="sub">Where you hit the face</h3><div class="faces" id="cmpFaces"></div></div>
+          </div>
+          <div class="readout" id="cmpRead">Tap a dot for that shot.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROUNDS -->
+  <section data-view="rounds" hidden>
+    <div class="stack">
+      <div class="panel">
+        <div class="row spread" style="align-items:end">
+          <div style="min-width:0;flex:1 1 300px"><p class="eyebrow">On the course · TheGrint</p><h2>Your rounds</h2><p class="hint" style="margin:0" id="rSub"></p></div>
+          <div class="seg" id="rScope" role="group" aria-label="Rounds to include"><button type="button" data-v="full">Full-length 18s</button><button type="button" data-v="all">All rounds</button></div>
+        </div>
+      </div>
+      <div id="rEmpty" class="panel empty" hidden><b>No rounds yet</b><span id="rEmptyMsg"></span></div>
+      <div id="rBody" class="stack">
+        <div class="kpis" id="rKpis"></div>
+        <div class="panel">
+          <p class="eyebrow">Handicap</p><h2>Every round, and where your index sits</h2>
+          <div class="chartbox" id="rTrend"></div><div class="readout" id="rTrendRead"></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Recent form</p><h2>Stats over time</h2><p class="hint">Rolling 5-round average across full-length rounds with hole-by-hole stats.</p>
+          <div class="sparks" id="rStats"></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Where the strokes go</p><h2>What separates your good rounds</h2><p class="hint" id="rLeakSub"></p>
+          <div class="grid2"><div class="tbl" id="rLeaks"></div><div class="ins" id="rLeakCall"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="panel">
+            <p class="eyebrow">Off the tee</p><h2>Tee shots on par 4s and 5s</h2>
+            <div id="rTee"></div><div class="ins" id="rTeeNote" style="margin-top:14px"></div>
+          </div>
+          <div class="panel">
+            <p class="eyebrow">Scoring</p><h2>By hole type</h2><p class="hint">Average score over par.</p>
+            <div class="chartbox" id="rPar"></div>
+            <h3 class="sub" style="margin-top:14px">Every hole</h3><div id="rMix"></div>
+          </div>
+        </div>
+        <div class="panel" id="rCardPanel">
+          <p class="eyebrow">Scorecard</p><h2 id="rCardTitle"></h2><p class="hint" id="rCardSub"></p>
+          <div class="tbl" id="rCard"></div>
+          <div class="legend"><span><span class="scv bi" style="width:16px;height:16px">3</span> birdie</span><span><span class="scv bo" style="width:16px;height:16px">5</span> bogey</span><span><span class="scv db" style="width:16px;height:16px">6</span> double</span><span><span class="scv tr" style="width:16px;height:16px">7</span> triple+</span><span>● fairway · ← left · → right · × other miss</span><span><i style="width:6px;height:6px;border-radius:50%;background:var(--bad)"></i> penalty</span></div>
+        </div>
+        <details class="more" open><summary>All rounds</summary><div class="tbl" id="rTable"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section data-view="practice" hidden>
+    <div class="stack">
+      <div class="grid2">
+        <div class="panel">
+          <p class="eyebrow" id="insHint">Latest session</p>
+          <h2>What to work on</h2>
+          <p class="hint">Club by club, worst first.</p>
+          <div class="ins" id="insList"></div>
+        </div>
+        <div class="stack" style="align-content:start">
+          <div class="panel">
+            <p class="eyebrow">Next bay visit</p>
+            <h2>60-minute plan</h2>
+            <ul class="plan" id="plan"></ul>
+          </div>
+          <div class="panel">
+            <p class="eyebrow">Matched to your data</p>
+            <h2>Drills</h2>
+            <div class="ins" id="drillList"></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" id="coachPanel" hidden>
+        <div class="row spread">
+          <div><p class="eyebrow">Claude</p><h2>Ask the coach</h2><p class="hint" style="margin:0">Claude reads your recent sessions, including strike and shape, and writes a coaching read.</p></div>
+          <button class="btn primary" id="askCoach">Get coaching read</button>
+        </div>
+        <input id="coachQ" placeholder="Optional: ask something specific, e.g. why does my driver curve right?" style="margin-top:12px">
+        <div class="coach" id="coachOut" style="margin-top:12px" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADD -->
+  <section data-view="add" hidden>
+    <div class="stack">
+      <div class="panel">
+        <p class="eyebrow">Fastest</p>
+        <h2>Import a CSV</h2>
+        <p class="hint">In SwingSync, open the session, go to Shot Table → Export Session, then drop the file here. Every shot is kept.</p>
+        <label class="drop" id="drop">
+          <span><b>Choose a CSV</b> or drop it here</span>
+          <input type="file" id="csvFile" accept=".csv,text/csv" style="max-width:280px">
+        </label>
+        <div id="importPreview" style="margin-top:12px" hidden>
+          <div class="row spread">
+            <div class="ev" id="impSummary"></div>
+            <div class="row">
+              <label class="f" style="min-width:150px">Session date<input type="date" id="impDate"></label>
+              <label class="f" style="min-width:150px">Focus<input id="impFocus" placeholder="optional"></label>
+            </div>
+          </div>
+          <div class="row" style="justify-content:flex-end;margin-top:10px">
+            <button class="btn ghost" id="impCancel" type="button">Cancel</button>
+            <button class="btn primary" id="impSave" type="button">Save imported session</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">No CSV?</p>
+        <h2>Log averages by hand</h2>
+        <p class="hint">Copy each club's averages from the TrackMan Golf app. Smash factor and face-to-path fill in for you.</p>
+        <form id="logForm" autocomplete="off">
+          <div class="formgrid">
+            <label class="f">Date<input type="date" id="fDate" required></label>
+            <label class="f">Bay / location<input id="fBay" placeholder="5 Iron Baltimore"></label>
+            <label class="f span2">Focus today<input id="fFocus" placeholder="e.g. strike, driver launch"></label>
+          </div>
+          <div id="clubRows" style="display:grid;gap:10px;margin-top:14px"></div>
+          <div class="row" style="margin-top:10px"><button type="button" class="btn" id="addClub">+ Add club</button></div>
+          <label class="f" style="margin-top:14px">Notes<textarea id="fNotes"></textarea></label>
+          <div class="row" style="margin-top:14px;justify-content:flex-end">
+            <button type="button" class="btn ghost" id="resetForm">Clear form</button>
+            <button type="submit" class="btn primary" id="saveBtn">Save session</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section data-view="history" hidden>
+    <div id="histList" style="display:grid;gap:10px"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section data-view="settings" hidden>
+    <div class="panel">
+      <h2>Settings</h2>
+      <p class="hint">Used for insights, CSV imports and the coaching read.</p>
+      <form id="setForm" class="formgrid">
+        <label class="f">Handicap index<input id="sHcp" inputmode="decimal"></label>
+        <label class="f">Goal<input id="sGoal" inputmode="decimal"></label>
+        <label class="f span2">Plays<select id="sHand"><option value="R">Right-handed</option><option value="L">Left-handed</option></select></label>
+        <div class="spanall row" style="justify-content:flex-end"><button class="btn primary" type="submit">Save settings</button></div>
+      </form>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+</div>
+<div class="toast" id="toast" hidden></div>
