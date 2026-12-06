@@ -19,9 +19,9 @@ function drawDelivery(sess,clubs){
   cl.forEach((c,r)=>{const ss=sess.shots.filter(x=>x.club===c);const y=top+r*rowH+rowH/2;
     el("text",{x:lab-6,y:y+4,"text-anchor":"end",style:"fill:var(--ink);font-weight:500"},s,c);
     mets.forEach(([k],i)=>{const v=vals(ss,k);if(!v.length)return;const m=mean(v),d=sd(v)||0;
-      const band=k==="aoa"?aoaBand(c):k==="path"?[-2,3]:[-2,2];el("rect",{x:X(i,band[0]),y:y-9,width:X(i,band[1])-X(i,band[0]),height:18,fill:"rgba(111,211,154,.12)",rx:4},s);
+      const band=k==="aoa"?aoaBand(c):k==="path"?[-2,3]:[-2,2];el("rect",{x:X(i,band[0]),y:y-9,width:X(i,band[1])-X(i,band[0]),height:18,fill:"var(--zone2)",rx:4},s);
       el("line",{x1:X(i,m-d),x2:X(i,m+d),y1:y,y2:y,stroke:clubColor(c,clubs),"stroke-width":3.5,"stroke-linecap":"round","stroke-opacity":.5},s);
-      const dot=el("circle",{cx:X(i,m),cy:y,r:5.5,fill:clubColor(c,clubs),stroke:"#08110D","stroke-width":1.5},s);el("title",{},dot,`${c}: ${m.toFixed(1)}° ±${d.toFixed(1)}`)})});
+      const dot=el("circle",{cx:X(i,m),cy:y,r:5.5,fill:clubColor(c,clubs),stroke:"var(--bg)","stroke-width":1.5},s);el("title",{},dot,`${c}: ${m.toFixed(1)}° ±${d.toFixed(1)}`)})});
   box.appendChild(s);const note=document.createElement("div");note.className="readout";note.textContent="Negative = left / closed / out-to-in / hitting down. Positive = right / open / in-to-out / hitting up.";box.appendChild(note);
 }
 function drawLaunchSpin(shots,clubs){
@@ -32,7 +32,7 @@ function drawLaunchSpin(shots,clubs){
   xt.forEach(v=>{el("line",{x1:X(v),x2:X(v),y1:pT,y2:H-pB,stroke:"var(--line)"},s);el("text",{x:X(v),y:H-pB+14,"text-anchor":"middle"},s,v+"°")});
   yt.forEach(v=>{el("line",{x1:pL,x2:W-pR,y1:Y(v),y2:Y(v),stroke:"var(--line)"},s);el("text",{x:pL-6,y:Y(v)+4,"text-anchor":"end"},s,v>=1000?(v/1000)+"k":v)});
   el("text",{x:(W+pL)/2,y:H-4,"text-anchor":"middle"},s,"Launch angle · spin rpm");
-  sh.forEach(x=>{const c=el("circle",{cx:X(x.vla),cy:Y(x.spin),r:5.5,fill:clubColor(x.club,clubs),"fill-opacity":.9,stroke:"#08110D","stroke-width":1.2},s);bindRead(c,rd,`#${x.n} ${x.club} · launch ${f(x.vla,1)}° · spin ${f(x.spin)} rpm · delivered loft ${f(x.dloft,1)}° · attack ${f(x.aoa,1)}° · carry ${f(x.carry)}`)});
+  sh.forEach(x=>{const c=el("circle",{cx:X(x.vla),cy:Y(x.spin),r:5.5,fill:clubColor(x.club,clubs),"fill-opacity":.9,stroke:"var(--bg)","stroke-width":1.2},s);bindRead(c,rd,`#${x.n} ${x.club} · launch ${f(x.vla,1)}° · spin ${f(x.spin)} rpm · delivered loft ${f(x.dloft,1)}° · attack ${f(x.aoa,1)}° · carry ${f(x.carry)}`)});
   box.appendChild(s);rd.textContent="Tap a dot for that shot.";
 }
 function drawSeq(shots,clubs){
@@ -46,7 +46,7 @@ function drawSeq(shots,clubs){
   let prev=null;sh.forEach((x,i)=>{if(prev!==x.club&&i>0)el("line",{x1:X(i)-step/2,x2:X(i)-step/2,y1:top,y2:H-6,stroke:"var(--line2)","stroke-dasharray":"2 3"},s);
     if(prev!==x.club)el("text",{x:X(i),y:top+2,style:"fill:var(--ink);font-weight:500"},s,x.club);prev=x.club;const col=clubColor(x.club,clubs);
     if(x.off!=null){const y=Yo(x.off);el("rect",{x:X(i)-4,y:Math.min(y,oy0),width:8,height:Math.max(1,Math.abs(y-oy0)),fill:col,"fill-opacity":.7,rx:2},s)}
-    const c=el("circle",{cx:X(i),cy:Yc(x.carry),r:5.5,fill:col,stroke:"#08110D","stroke-width":1.2},s);bindRead(c,rd,shotLine(x))});
+    const c=el("circle",{cx:X(i),cy:Yc(x.carry),r:5.5,fill:col,stroke:"var(--bg)","stroke-width":1.2},s);bindRead(c,rd,shotLine(x))});
   box.appendChild(s);rd.textContent="Scroll sideways on a phone. Tap a dot for that shot.";
 }
 const AVGCOLS=[["shots","n",0,false],["carry","Carry",0,true],["total","Total",0,true],["offline","Offline",1,true,"lr"],["ballSpeed","Ball",1,true],["clubSpeed","Club",1,true],["smash","Smash",2,true],["launch","Launch",1,true],["spin","Spin",0,true],["aoa","Attack",1,true],["path","Path",1,true],["face","Face",1,true],["ftp","F→P",1,true],["dloft","Dyn loft",1,true],["spinloft","Spin loft",1,false],["height","Peak ft",0,false],["land","Land°",0,false],["lpd","Low pt in",1,false],["ix","Strike X",0,true,"ht"],["iy","Strike Y",0,true,"hl"],["score","Score",0,false]];

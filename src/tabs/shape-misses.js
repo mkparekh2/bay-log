@@ -25,7 +25,7 @@ function drawMisses(sess,shots,clubs){
     const g=document.createElement("div");g.className="mgrid";const max=Math.max(...Object.values(grid));
     ["","Left","On line","Right"].forEach(t=>{const d=document.createElement("div");d.className="mgh";d.textContent=t;g.appendChild(d)});
     [["long","Long"],["pin","Pin high"],["short","Short"]].forEach(([r,lab])=>{const d=document.createElement("div");d.className="mgr";d.textContent=lab;g.appendChild(d);
-      ["left","line","right"].forEach(col=>{const v=grid[r+col]||0;const cell=document.createElement("div");cell.className="mgc"+(r==="pin"&&col==="line"?" tgt":"");cell.textContent=v||"";cell.style.background=v?`color-mix(in srgb, var(--accent) ${Math.round(12+v/max*60)}%, var(--surface2))`:"var(--bg2)";if(v/max>0.55)cell.style.color="var(--accent-ink)";g.appendChild(cell)})});
+      ["left","line","right"].forEach(col=>{const v=grid[r+col]||0;const cell=document.createElement("div");cell.className="mgc"+(r==="pin"&&col==="line"?" tgt":"");cell.textContent=v||"";cell.style.background=v?`color-mix(in srgb, var(--turf-lit) ${Math.round(10+v/max*42)}%, var(--surface2))`:"var(--bg2)";if(v/max>0.55)cell.style.color="var(--accent-ink)";g.appendChild(cell)})});
     const facts=document.createElement("ul");facts.className="mf";
     const add=(k,v)=>{const li=document.createElement("li");const b=document.createElement("b");b.textContent=k;li.append(b,document.createTextNode(" "+v));facts.appendChild(li)};
     add("Shape:",topShape?`${topShape[0].toLowerCase()} most often (${topShape[1]} of ${n})`:"–");

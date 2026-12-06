@@ -79,7 +79,7 @@ function drawHomeTrend(rounds,S){
   // practice strip
   const sy=H-pB+26;el("text",{x:pL-6,y:sy+4,"text-anchor":"end"},s,"Bay");el("line",{x1:pL,x2:W-pR,y1:sy,y2:sy,stroke:"var(--line)"},s);
   S.filter(x=>pd(x.date).getTime()>=start).forEach(x=>{const n=hasShots(x)?x.shots.length:0;const c=el("rect",{x:X(pd(x.date).getTime())-3,y:sy-7,width:6,height:14,rx:2,fill:"var(--turf-lit)"},s);bindRead(c,rd,`${fmtDate(x.date)} · 5 Iron session${n?` · ${n} shots`:""}`)});
-  box.appendChild(s);rd.textContent="Orange: handicap index after each round over the last 12 months. Green marks: Trackman sessions. Tap any point.";
+  box.appendChild(s);rd.textContent="Gold line: handicap index after each round over the last 12 months. Sage marks: Trackman sessions. Tap any point.";
 }
 
 function drawHomeCard(full){

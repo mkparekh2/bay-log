@@ -78,12 +78,12 @@ function drawCmpDisp(A,B,clubs,both){
   const W=480,H=440,pL=42,pR=12,pT=12,pB=30;const maxC=Math.max(...all.map(s=>s.carry));const minC=cmpClub==="all"?0:Math.max(0,Math.min(...all.map(s=>s.carry))-20);
   const yT=niceTicks(minC,maxC*1.04,5);const y0=yT[0],y1=yT[yT.length-1];const xr=Math.max(15,...all.map(s=>Math.abs(s.off)))*1.12;const xT=niceTicks(-xr,xr,4);const xm=Math.max(Math.abs(xT[0]),xT[xT.length-1]);
   const s=svg(W,H,620);const X=v=>pL+(v+xm)/(2*xm)*(W-pL-pR);const Y=v=>H-pB-(v-y0)/(y1-y0)*(H-pT-pB);
-  el("rect",{x:X(-10),y:pT,width:X(10)-X(-10),height:H-pT-pB,fill:"rgba(111,211,154,.08)"},s);
+  el("rect",{x:X(-10),y:pT,width:X(10)-X(-10),height:H-pT-pB,fill:"var(--zone)"},s);
   yT.forEach(t=>{el("line",{x1:pL,x2:W-pR,y1:Y(t),y2:Y(t),stroke:"var(--line)"},s);el("text",{x:pL-6,y:Y(t)+4,"text-anchor":"end"},s,t)});
   xT.forEach(t=>el("text",{x:X(t),y:H-pB+16,"text-anchor":"middle"},s,t>0?"R"+t:t<0?"L"+(-t):"0"));
   el("line",{x1:X(0),x2:X(0),y1:pT,y2:H-pB,stroke:"var(--faint)","stroke-dasharray":"3 4"},s);
   sa.forEach(x=>{const c=el("circle",{cx:X(x.off),cy:Y(x.carry),r:5,fill:"none",stroke:clubColor(x.club,clubs),"stroke-width":1.6,"stroke-opacity":.75},s);bindRead(c,rd,"Before · "+shotLine(x))});
-  sb.forEach(x=>{const c=el("circle",{cx:X(x.off),cy:Y(x.carry),r:5.5,fill:clubColor(x.club,clubs),"fill-opacity":.95,stroke:"#08110D","stroke-width":1.2},s);bindRead(c,rd,"After · "+shotLine(x))});
+  sb.forEach(x=>{const c=el("circle",{cx:X(x.off),cy:Y(x.carry),r:5.5,fill:clubColor(x.club,clubs),"fill-opacity":.95,stroke:"var(--bg)","stroke-width":1.2},s);bindRead(c,rd,"After · "+shotLine(x))});
   [...new Set(sb.map(x=>x.club))].forEach(c=>{const pa=sa.filter(x=>x.club===c),pb=sb.filter(x=>x.club===c);if(!pa.length||!pb.length)return;
     const a=[X(mean(vals(pa,"off"))),Y(mean(vals(pa,"carry")))],b=[X(mean(vals(pb,"off"))),Y(mean(vals(pb,"carry")))];
     el("circle",{cx:a[0],cy:a[1],r:8,fill:"none",stroke:"var(--muted)","stroke-width":1.6,"stroke-dasharray":"3 2"},s);

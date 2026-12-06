@@ -17,7 +17,7 @@ function clubStats(c,shots){
   const score=wsum?Math.round(parts.reduce((a,p)=>a+p[0]*p[1],0)/wsum*100):null;
   return {club:c,n:ss.length,stock,p20:quant(carry,.2),p10:quant(carry,.1),p80:quant(carry,.8),p90:quant(carry,.9),stockT,sdCarry:s,cv,sdOff:sd(vals(ss,"off")),meanOff:mean(vals(ss,"off")),ipPct,solid,dist,score,shots:ss}}
 function grade(sc){return sc==null?"–":sc>=85?"A":sc>=75?"B":sc>=65?"C":sc>=50?"D":"F"}
-function gradeColor(g){return g==="A"?"var(--good)":g==="B"?"var(--turf-lit)":g==="C"?"var(--warn)":g==="D"?"var(--k2)":"var(--bad)"}
+function gradeColor(g){return g==="A"?"var(--good)":g==="B"?"var(--grade-b)":g==="C"?"var(--warn)":g==="D"?"var(--grade-d)":"var(--bad)"}
 function renderCourse(){
   const sel=$("#courseScope");const cv=courseScope;sel.textContent="";const o0=document.createElement("option");o0.value="all";o0.textContent="All sessions";sel.appendChild(o0);
   realSorted().filter(hasShots).slice().reverse().forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=fmtDate(s.date)+` · ${s.shots.length} shots`;sel.appendChild(o)});
@@ -80,14 +80,14 @@ function drawVirtual(stats,clubs){
   stats.forEach(c=>{const fig=document.createElement("figure");fig.className="vt";const W=230,H=250;const s=svg(W,H,300);const wood=isWoodish(c.club);
     const span=wood?woodSpan:ironSpan;
     const k=(W-20)/(2*span);const cx=W/2,cy=wood?H*0.42:H*0.5;const X=v=>cx+v*k,Y=v=>cy-(v-c.stockT)*k;
-    el("rect",{x:0,y:0,width:W,height:H,rx:12,fill:"#0E1E16"},s);
-    if(wood){el("rect",{x:X(-FAIRWAY_W/2),y:0,width:FAIRWAY_W*k,height:H,fill:"#1E5A3B"},s);for(let i=0;i<H;i+=18)el("rect",{x:X(-FAIRWAY_W/2),y:i,width:FAIRWAY_W*k,height:9,fill:"rgba(255,255,255,.03)"},s);
-      [-1,1].forEach(sg=>el("line",{x1:X(sg*FAIRWAY_W/2),x2:X(sg*FAIRWAY_W/2),y1:0,y2:H,stroke:"rgba(238,245,239,.25)"},s))}
-    else{el("ellipse",{cx:X(0),cy:cy,rx:(GREEN_W/2+3)*k,ry:(GREEN_D/2+3)*k,fill:"#1A4A31"},s);el("ellipse",{cx:X(0),cy:cy,rx:(GREEN_W/2)*k,ry:(GREEN_D/2)*k,fill:"#2B7A50"},s);
+    el("rect",{x:0,y:0,width:W,height:H,rx:12,fill:"var(--rough)"},s);
+    if(wood){el("rect",{x:X(-FAIRWAY_W/2),y:0,width:FAIRWAY_W*k,height:H,fill:"var(--fairway)"},s);for(let i=0;i<H;i+=18)el("rect",{x:X(-FAIRWAY_W/2),y:i,width:FAIRWAY_W*k,height:9,fill:"var(--stripe)"},s);
+      [-1,1].forEach(sg=>el("line",{x1:X(sg*FAIRWAY_W/2),x2:X(sg*FAIRWAY_W/2),y1:0,y2:H,stroke:"var(--hair2)"},s))}
+    else{el("ellipse",{cx:X(0),cy:cy,rx:(GREEN_W/2+3)*k,ry:(GREEN_D/2+3)*k,fill:"var(--fringe)"},s);el("ellipse",{cx:X(0),cy:cy,rx:(GREEN_W/2)*k,ry:(GREEN_D/2)*k,fill:"var(--green)"},s);
       el("line",{x1:X(0),x2:X(0),y1:cy,y2:cy-22,stroke:"var(--ink)","stroke-width":1.5},s);el("path",{d:`M${X(0)} ${cy-22} l10 4 l-10 4z`,fill:"var(--accent)"},s)}
     const rd=$("#virtualRead");
     c.shots.forEach(x=>{if(x.off==null)return;const y=(x.total??x.carry);const r=inPlay(x,c.stockT);const px=Math.max(5,Math.min(W-5,X(x.off))),py=Math.max(5,Math.min(H-5,Y(y)));
-      const d=el("circle",{cx:px,cy:py,r:5,fill:r?"#EEF5EF":"var(--bad)",stroke:"#08110D","stroke-width":1.2},s);bindRead(d,rd,shotLine(x))});
+      const d=el("circle",{cx:px,cy:py,r:5,fill:r?"var(--ink)":"var(--bad)",stroke:"var(--bg)","stroke-width":1.2},s);bindRead(d,rd,shotLine(x))});
     const hdr=document.createElement("figcaption");const b=document.createElement("b");b.textContent=c.club;hdr.appendChild(b);
     const pct=c.ipPct!=null?Math.round(c.ipPct*100):null;const sp=document.createElement("span");sp.className="vp";sp.textContent=pct==null?"–":pct+"%";sp.style.color=pct==null?"var(--muted)":pct>=60?"var(--good)":pct>=35?"var(--warn)":"var(--bad)";hdr.appendChild(sp);
     fig.appendChild(hdr);fig.appendChild(s);const cap=document.createElement("figcaption");cap.className="vc";cap.textContent=wood?`fairway · stock total ${f(c.stockT)} yds`:`green · pin at ${f(c.stockT)} yds`;fig.appendChild(cap);box.appendChild(fig)});

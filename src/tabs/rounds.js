@@ -64,17 +64,17 @@ document.querySelectorAll("#rScope button").forEach(b=>b.addEventListener("click
 
 function drawRTrend(all){
   const box=$("#rTrend");box.textContent="";const rd=$("#rTrendRead");rd.textContent="";const pts=all.filter(r=>r.diff!=null);if(!pts.length)return;
-  const W=980,H=300,pL=44,pR=16,pT=14,pB=34;const idx=pts.map((r,i)=>whsIndex(pts.slice(0,i+1)));
+  const W=Math.round(Math.max(340,Math.min(980,box.clientWidth||980))),H=W<600?250:300,pL=W<600?34:44,pR=W<600?10:16,pT=14,pB=34;const mStep=W<600?6:3;const idx=pts.map((r,i)=>whsIndex(pts.slice(0,i+1)));
   const ys=pts.map(r=>r.diff).concat(idx.filter(v=>v!=null));const yt=niceTicks(Math.min(...ys)-2,Math.max(...ys)+2,5);
   const X=i=>pL+8+i*(W-pL-pR-16)/Math.max(1,pts.length-1),Y=v=>pT+(v-yt[0])/(yt[yt.length-1]-yt[0])*(H-pT-pB);const s=svg(W,H,1200);
   yt.forEach(v=>{el("line",{x1:pL,x2:W-pR,y1:Y(v),y2:Y(v),stroke:"var(--line)"},s);el("text",{x:pL-6,y:Y(v)+4,"text-anchor":"end"},s,v)});
   el("text",{x:pL,y:H-4},s,"Lower is better ↑");
-  let lastM="";pts.forEach((r,i)=>{const m=r.date.slice(0,7);if(m!==lastM&&(i===0||+r.date.slice(5,7)%3===1||r.date.slice(5,7)==="01")){el("text",{x:X(i),y:H-pB+16,"text-anchor":"middle"},s,pd(r.date).toLocaleDateString(undefined,{month:"short",year:"2-digit"}))}lastM=m});
+  let lastM="",lastX=-99;pts.forEach((r,i)=>{const m=r.date.slice(0,7);if(m!==lastM&&X(i)-lastX>54&&(i===0||+r.date.slice(5,7)%mStep===1||r.date.slice(5,7)==="01")){lastX=X(i);el("text",{x:X(i),y:H-pB+16,"text-anchor":"middle"},s,pd(r.date).toLocaleDateString(undefined,{month:"short",year:"2-digit"}))}lastM=m});
   const line=idx.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);if(line.length>1)el("path",{d:"M"+line.map(p=>p.join(" ")).join("L"),fill:"none",stroke:"var(--accent)","stroke-width":2.5,"stroke-linejoin":"round"},s);
-  pts.forEach((r,i)=>{const full=rIsFull(r);const c=el("circle",{cx:X(i),cy:Y(r.diff),r:full?4.5:3.5,fill:full?"var(--k1)":"none",stroke:"var(--k1)","stroke-width":1.5,"fill-opacity":.85},s);
+  pts.forEach((r,i)=>{const full=rIsFull(r);const c=el("circle",{cx:X(i),cy:Y(r.diff),r:full?4.5:3.5,fill:full?"var(--k3)":"none",stroke:"var(--k3)","stroke-width":1.5,"fill-opacity":.85},s);
     const t=`${fmtDate(r.date)} · ${r.course}${r.nine?" (9)":""} · ${r.score} · differential ${r.diff}`;bindRead(c,rd,t);c.addEventListener("click",()=>{if(rDet(r)){rSel=r.id;drawRCard();$("#rCardPanel").scrollIntoView({behavior:"smooth",block:"start"})}})});
   const last=line[line.length-1];if(last){el("circle",{cx:last[0],cy:last[1],r:6,fill:"var(--accent)"},s);el("text",{x:last[0]-8,y:last[1]-10,"text-anchor":"end",style:"fill:var(--ink);font-weight:500"},s,"index "+idx[idx.length-1].toFixed(1))}
-  box.appendChild(s);rd.textContent="Dots are each round's score differential (hollow: 9-hole or par-3 course). The orange line is your handicap index after each round. Tap a dot.";
+  box.appendChild(s);rd.textContent="Dots are each round's score differential (hollow: 9-hole or par-3 course). The gold line is your handicap index after each round. Tap a dot.";
 }
 function drawRStats(pool){
   const box=$("#rStats");box.textContent="";const det=pool.filter(r=>rDet(r)&&rIsFull(r));if(det.length<3){box.innerHTML='<div class="empty">Need a few full rounds with stats.</div>';return}
@@ -84,7 +84,7 @@ function drawRStats(pool){
     card.innerHTML='<div class="l"></div><div class="v"></div><div class="dl"></div>';card.querySelector(".l").textContent=m.l+(m.u?` (${m.u})`:"");card.querySelector(".v").textContent=rFmt(m,last);
     const dl=card.querySelector(".dl");dl.classList.add(good);dl.textContent=(good==="flat"?"= ":good==="good"?"▲ ":"▼ ")+"from "+rFmt(m,first)+" (5-round avg)";
     const s=svg(W,H,W);const ys=v.filter(x=>x!=null);const lo=Math.min(...ys),hi=Math.max(...ys);const X=i=>4+i*(W-8)/Math.max(1,v.length-1),Y=y=>H-6-(y-lo)/((hi-lo)||1)*(H-14);
-    const d=v.map((y,i)=>y==null?null:[X(i),Y(y)]).filter(Boolean);el("path",{d:"M"+d.map(p=>p.join(" ")).join("L")+`L${d[d.length-1][0]} ${H}L${d[0][0]} ${H}Z`,fill:"var(--accent)",opacity:.1},s);el("path",{d:"M"+d.map(p=>p.join(" ")).join("L"),fill:"none",stroke:"var(--accent)","stroke-width":2},s);el("circle",{cx:d[d.length-1][0],cy:d[d.length-1][1],r:4,fill:"var(--accent)"},s);
+    const d=v.map((y,i)=>y==null?null:[X(i),Y(y)]).filter(Boolean);el("path",{d:"M"+d.map(p=>p.join(" ")).join("L")+`L${d[d.length-1][0]} ${H}L${d[0][0]} ${H}Z`,fill:"var(--k3)",opacity:.1},s);el("path",{d:"M"+d.map(p=>p.join(" ")).join("L"),fill:"none",stroke:"var(--k3)","stroke-width":2},s);el("circle",{cx:d[d.length-1][0],cy:d[d.length-1][1],r:4,fill:"var(--k3)"},s);
     card.appendChild(s);box.appendChild(card)});
 }
 function drawRLeaks(){
@@ -105,7 +105,7 @@ function drawRLeaks(){
 function drawRTee(pool){
   const box=$("#rTee");box.textContent="";const a=rAgg(pool.filter(rDet));const note=$("#rTeeNote");note.textContent="";
   if(!a.fn){box.innerHTML='<div class="empty">No tee-shot data.</div>';return}
-  const seg=[["Left",a.L,"var(--k4)"],["Fairway",a.fh,"var(--good)"],["Right",a.R,"var(--k2)"],["Other miss",a.M,"var(--faint)"]];
+  const seg=[["Left",a.L,"var(--k5)"],["Fairway",a.fh,"var(--good)"],["Right",a.R,"var(--k8)"],["Other miss",a.M,"var(--faint)"]];
   const bar=document.createElement("div");bar.className="mixbar";seg.forEach(([l,v,c])=>{if(!v)return;const s=document.createElement("div");s.style.flex=v;s.style.background=c;s.title=`${l}: ${v}`;s.textContent=Math.round(v/a.fn*100)>=6?Math.round(v/a.fn*100)+"%":"";bar.appendChild(s)});box.appendChild(bar);
   const lg=document.createElement("div");lg.className="legend";seg.forEach(([l,v,c])=>{const sp=document.createElement("span");sp.innerHTML="<i></i>";sp.firstChild.style.background=c;sp.firstChild.style.borderRadius="3px";sp.appendChild(document.createTextNode(`${l} ${Math.round(v/a.fn*100)}% (${v})`));lg.appendChild(sp)});box.appendChild(lg);
   const recent=rAgg(pool.filter(r=>rDet(r)&&rIsFull(r)).slice(-10));const bay=bayDriverRead();const cards=[];
@@ -121,8 +121,8 @@ function drawRPar(pool){
     el("rect",{x:pL,y:y+6,width:(W-pL-pR),height:22,rx:5,fill:"var(--bg2)"},s);el("rect",{x:pL,y:y+6,width:Math.max(2,v/max*(W-pL-pR)),height:22,rx:5,fill:v>=1.35?"var(--bad)":v>=1.15?"var(--warn)":"var(--turf-lit)"},s);
     el("text",{x:pL+v/max*(W-pL-pR)+8,y:y+21,style:"fill:var(--ink)"},s,`+${v.toFixed(2)}`);el("text",{x:W-4,y:y+21,"text-anchor":"end"},s,`${a.toPar[p].length} holes`)});
   box.appendChild(s);
-  const mix=$("#rMix");mix.textContent="";const order=[["Eagle","var(--k5)"],["Birdie","var(--good)"],["Par","var(--turf-lit)"],["Bogey","var(--k1)"],["Double","var(--warn)"],["Triple+","var(--bad)"]];
-  const bar=document.createElement("div");bar.className="mixbar";order.forEach(([k,c])=>{const v=a.cats[k]||0;if(!v)return;const d=document.createElement("div");d.style.flex=v;d.style.background=c;d.textContent=v/a.n>=0.06?Math.round(v/a.n*100)+"%":"";d.title=`${k}: ${v}`;bar.appendChild(d)});mix.appendChild(bar);
+  const mix=$("#rMix");mix.textContent="";const order=[["Eagle","var(--accent)"],["Birdie","var(--good)"],["Par","var(--turf)"],["Bogey","var(--info)"],["Double","var(--warn)"],["Triple+","var(--bad)"]];
+  const bar=document.createElement("div");bar.className="mixbar";order.forEach(([k,c])=>{const v=a.cats[k]||0;if(!v)return;const d=document.createElement("div");d.style.flex=v;d.style.background=c;if(k==="Par")d.style.color="var(--ink)";d.textContent=v/a.n>=0.06?Math.round(v/a.n*100)+"%":"";d.title=`${k}: ${v}`;bar.appendChild(d)});mix.appendChild(bar);
   const lg=document.createElement("div");lg.className="legend";order.forEach(([k,c])=>{const v=a.cats[k]||0;if(!v)return;const sp=document.createElement("span");sp.innerHTML="<i></i>";sp.firstChild.style.background=c;sp.firstChild.style.borderRadius="3px";sp.appendChild(document.createTextNode(`${k} ${Math.round(v/a.n*100)}%`));lg.appendChild(sp)});mix.appendChild(lg);
 }
 function drawRTable(pool){
@@ -140,7 +140,7 @@ function drawRCard(){
   const box=$("#rCard");box.textContent="";const t=document.createElement("table");t.className="sct";
   const halves=[[0,9],[9,18]];const head=document.createElement("tr");const rowsDef=[["Hole"],["Par"],["Score"],["Putts"],["Tee"]];
   const trs=rowsDef.map(([l])=>{const tr=document.createElement("tr");const th=document.createElement("th");th.textContent=l;tr.appendChild(th);return tr});
-  const teeSym={H:"●",L:"←",R:"→",M:"×",G:"↑"};const teeCol={H:"var(--good)",L:"var(--k4)",R:"var(--k2)",M:"var(--faint)",G:"var(--faint)"};
+  const teeSym={H:"●",L:"←",R:"→",M:"×",G:"↑"};const teeCol={H:"var(--good)",L:"var(--k5)",R:"var(--k8)",M:"var(--faint)",G:"var(--faint)"};
   halves.forEach(([a,b],hi)=>{for(let i=a;i<b;i++){const played=r.sc[i]>0;const tp=r.sc[i]-r.par[i];
       const c=[i+1,r.par[i],null,played&&r.pt&&r.pt[i]!=null?r.pt[i]:"",null];
       c.forEach((v,ri)=>{const td=document.createElement("td");if(ri===2){if(played){const sp=document.createElement("span");sp.className="scv "+(tp<=-2?"eg":tp===-1?"bi":tp===0?"pa":tp===1?"bo":tp===2?"db":"tr");sp.textContent=r.sc[i];td.appendChild(sp);if(r.pe&&r.pe[i]){const p=document.createElement("i");p.className="pen";p.title="Penalty";td.appendChild(p)}}else td.textContent="–"}
