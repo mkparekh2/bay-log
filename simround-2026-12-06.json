@@ -9,92 +9,182 @@
   {
    "h": 1,
    "par": 5,
-   "score": 8
+   "score": 8,
+   "rows": 6,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 2,
    "par": 4,
-   "score": 5
+   "score": 5,
+   "rows": 3,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 3,
    "par": 3,
-   "score": 3
+   "score": 3,
+   "rows": 1,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 4,
    "par": 4,
-   "score": 6
+   "score": 6,
+   "rows": 4,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 5,
    "par": 4,
-   "score": 6
+   "score": 6,
+   "rows": 4,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 6,
    "par": 4,
-   "score": 5
+   "score": 5,
+   "rows": 3,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 7,
    "par": 4,
-   "score": 4
+   "score": 4,
+   "rows": 3,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 8,
    "par": 3,
-   "score": 4
+   "score": 4,
+   "rows": 2,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 9,
    "par": 4,
-   "score": 3
+   "score": 3,
+   "rows": 2,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 10,
    "par": 4,
-   "score": 6
+   "score": 6,
+   "rows": 4,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 11,
    "par": 4,
-   "score": 5
+   "score": 5,
+   "rows": 3,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 12,
    "par": 4,
-   "score": 5
+   "score": 5,
+   "rows": 4,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 13,
    "par": 3,
-   "score": 4
+   "score": 4,
+   "rows": 2,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 14,
    "par": 4,
-   "score": 5
+   "score": 5,
+   "rows": 3,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 15,
    "par": 3,
-   "score": 3
+   "score": 3,
+   "rows": 1,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 16,
    "par": 5,
-   "score": 7
+   "score": 7,
+   "rows": 5,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 17,
    "par": 5,
-   "score": 5
+   "score": 5,
+   "rows": 3,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   },
   {
    "h": 18,
    "par": 4,
-   "score": 5
+   "score": 5,
+   "rows": 3,
+   "putts": 0,
+   "gimme": 0,
+   "auto": true,
+   "pen": 0
   }
  ],
  "shots": [
@@ -2517,6 +2607,6 @@
  ],
  "importKey": "R2026-12-06T14:58:43.727Z|Olympic Club Lake Course",
  "source": "csv",
- "createdAt": 1796680548804,
+ "createdAt": 1796681166490,
  "id": "2026-12-06"
 }

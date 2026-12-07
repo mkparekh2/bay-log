@@ -51,16 +51,26 @@ var BayParse=(function(){
   function groupOf(lie,par,start){if(lie==="tee"&&par>3)return"tee";if(start==null)return"short";return start>=150?"long":start>=100?"mid":start>=50?"wedge":"short"}
   function parseRound(text,hand){
     const rows=rowsOf(String(text).replace(/^﻿/,""));const head=rows[0].map(h=>h.trim().toLowerCase());const col=n=>head.indexOf(n);
-    const C={course:col("course"),tee:col("tee"),date:col("date"),hole:col("hole"),par:col("par"),hs:col("hole score"),sn:col("shot number"),res:col("result"),lie:col("launch lie"),fin:col("final lie"),sg:col("strokes gained"),cat:col("strokes gained category"),start:col("starting distance"),pin:col("distance to pin"),counts:col("counts toward score")};
+    const C={course:col("course"),tee:col("tee"),date:col("date"),hole:col("hole"),par:col("par"),hs:col("hole score"),sn:col("shot number"),res:col("result"),lie:col("launch lie"),fin:col("final lie"),sg:col("strokes gained"),cat:col("strokes gained category"),start:col("starting distance"),pin:col("distance to pin"),counts:col("counts toward score"),ctype:col("club type")};
     if(C.hole<0||C.hs<0)throw new Error("That doesn't look like a round export (no Hole column).");
     const first=rows.find((r,i)=>i>0&&r[C.hole]&&r[C.hole].trim()&&/\d/.test(r[C.hole]));if(!first)throw new Error("No holes found in that round.");
     const holes={};rows.forEach((r,i)=>{if(i===0)return;const h=parseInt(r[C.hole]);if(!h)return;holes[h]={h,par:parseInt(r[C.par])||null,score:parseInt(r[C.hs])||null}});
     const num=(r,i)=>{if(i<0)return null;const v=parseFloat(r[i]);return isFinite(v)?v:null};
-    const shots=parse(text,hand,true).map(s=>{const r=rows[s._row];const h=parseInt(r[C.hole]);const par=holes[h]?holes[h].par:null;const start=num(r,C.start);
+    const shots=parse(text,hand,true).map(s=>{const r=rows[s._row];const srcRow=s._row;const h=parseInt(r[C.hole]);const par=holes[h]?holes[h].par:null;const start=num(r,C.start);
       const o={...s,h,sn:parseInt(r[C.sn])||null,par,lie:(r[C.lie]||"").trim().toLowerCase()||null,fin:(r[C.fin]||"").trim().toLowerCase()||null,res:(r[C.res]||"").trim().toLowerCase()||null,
         sg:num(r,C.sg),cat:(r[C.cat]||"").trim().toUpperCase()||null,start,pin:num(r,C.pin),counts:C.counts<0||!/^no$/i.test((r[C.counts]||"").trim())};
-      o.grp=groupOf(o.lie,par,start);["_row","club","n","t"].forEach(k=>delete o[k]);Object.keys(o).forEach(k=>{if(o[k]==null)delete o[k]});return o});
+      o.grp=groupOf(o.lie,par,start);["_row","club","n","t"].forEach(k=>delete o[k]);Object.keys(o).forEach(k=>{if(o[k]==null)delete o[k]});o._srcRow=srcRow;return o});
+    // Putts have no carry, so parse() skips them; keep them here when the sim recorded real putts (not auto-putt).
+    const used=new Set(shots.map(x=>x._srcRow));
+    rows.forEach((r,i)=>{if(i===0||used.has(i))return;const h=parseInt(r[C.hole]);if(!h)return;const cat=(r[C.cat]||"").trim().toUpperCase();const ct=(r[C.ctype]||"").trim().toLowerCase();
+      if(cat!=="PUTT"&&!/putter/.test(ct))return;const o={putt:true,grp:"putt",h,sn:parseInt(r[C.sn])||null,par:holes[h]?holes[h].par:null,lie:(r[C.lie]||"").trim().toLowerCase()||null,fin:(r[C.fin]||"").trim().toLowerCase()||null,res:(r[C.res]||"").trim().toLowerCase()||null,sg:num(r,C.sg),cat:"PUTT",start:num(r,C.start),pin:num(r,C.pin)};
+      Object.keys(o).forEach(k=>{if(o[k]==null)delete o[k]});shots.push(o)});
+    shots.forEach(x=>delete x._srcRow);
     shots.sort((a,b)=>a.h-b.h||a.sn-b.sn);
+    // Per hole: a last shot that "finishes in the hole" but still has distance to the pin is a conceded putt (gimme).
+    Object.values(holes).forEach(H=>{const hs=shots.filter(x=>x.h===H.h);const last=hs[hs.length-1];H.rows=hs.length;H.putts=hs.filter(x=>x.putt).length;
+      H.gimme=last&&last.fin==="hole"&&(last.pin||0)>0.05&&last.res!=="hole_out"?1:0;H.auto=hs.some(x=>x.res==="auto_putt");
+      H.pen=H.score!=null&&!H.auto?Math.max(0,H.score-H.rows-H.gimme):0});
     const hl=Object.values(holes).sort((a,b)=>a.h-b.h);const t=(first[C.date]||"").trim();
     return {kind:"simround",date:localDate(t)||localDate(),course:(first[C.course]||"").trim(),tee:(first[C.tee]||"").trim(),
       par:hl.reduce((a,x)=>a+(x.par||0),0),score:hl.reduce((a,x)=>a+(x.score||0),0),holes:hl,shots,
