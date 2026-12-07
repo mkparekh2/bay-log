@@ -10,6 +10,7 @@ tab=(location.hash.slice(1))||"home";
       const timer=setTimeout(()=>{if(!sessions.length)toast("Still loading your sessions…")},10000);
       db.collection("sessions").onSnapshot(snap=>{clearTimeout(timer);sessions=snap.docs.map(d=>({id:d.id,...d.data()}));renderAll()},()=>{clearTimeout(timer);toast("Couldn't load sessions")});
       db.doc("settings/main").onSnapshot(d=>{if(d.exists){settings={...settings,...d.data()};renderAll()}},()=>{});
+      db.collection("simrounds").onSnapshot(snap=>{simRounds=snap.docs.map(d=>({id:d.id,...d.data()}));renderAll()},()=>{});
       db.doc("rounds/all").onSnapshot(d=>{if(d.exists){roundsDoc=d.data();renderAll()}},()=>{});
       return}
     mode="local";canWrite=true;loadLocal();renderAll();return}

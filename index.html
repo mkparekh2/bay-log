@@ -378,6 +378,12 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30
 /* touch + motion */
 @media(pointer:coarse){.btn.small{min-height:40px}.chip-btn{min-height:40px}.seg button{min-height:40px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* sim rounds */
+.simdb{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.simdb{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.simdb svg{background:var(--bg2);border-radius:12px;padding:8px 4px}
+.feed-k.sm{background:var(--accent-soft);color:var(--accent)}
 </style>
 
 <header class="top">
@@ -399,6 +405,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30
       <button role="tab" data-tab="progress" aria-selected="false">Progress</button>
       <button role="tab" data-tab="compare" aria-selected="false">Compare</button>
       <button role="tab" data-tab="rounds" aria-selected="false">Rounds</button>
+      <button role="tab" data-tab="sim" aria-selected="false">Sim rounds</button>
       <button role="tab" data-tab="practice" aria-selected="false">Practice</button>
       <button role="tab" data-tab="add" aria-selected="false" data-edit>Add session</button>
       <button role="tab" data-tab="history" aria-selected="false">History</button>
@@ -720,6 +727,51 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30
   </section>
 
   <!-- ROUNDS -->
+  <section data-view="sim" hidden>
+    <div id="simEmpty" class="panel empty"><b>No sim rounds yet</b><span>Export a round from SwingSync or Trackman as CSV and import it on the Add session tab. Club labels from the sim are ignored.</span></div>
+    <div id="simBody" class="stack" hidden>
+      <div class="panel">
+        <div class="row spread" style="align-items:flex-end;gap:14px">
+          <div style="min-width:0"><p class="eyebrow">Sim round · Trackman</p><h2 id="simTitle"></h2><p class="hint" id="simSub"></p></div>
+          <label class="f" style="min-width:220px;flex:0 1 300px">Round<select id="simSel"></select></label>
+        </div>
+        <div class="kpis" id="simKpis" style="margin-top:14px"></div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <p class="eyebrow">Strokes gained</p><h2>Where the round was won and lost</h2>
+          <p class="hint">Trackman's strokes gained for every full shot, by category. Putting isn't measured because the sim auto-putts.</p>
+          <div class="chartbox" id="simSG"></div><div class="readout" id="simSGRead"></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Off the tee</p><h2>Tee-shot dispersion</h2>
+          <p class="hint">Every tee shot on a par 4 or 5: carry against distance off line.</p>
+          <div class="chartbox" id="simTee"></div><div class="readout" id="simTeeRead"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Range vs play</p><h2>Does your range swing show up on the course?</h2>
+        <p class="hint" id="simCmpSub"></p>
+        <div class="ins" id="simCmpCards"></div>
+        <div class="chartbox" id="simCmpChart" style="margin-top:16px"></div><div class="readout" id="simCmpRead"></div>
+        <div class="tbl" id="simCmpTbl" style="margin-top:14px"></div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Scorecard</p><h2>Hole by hole</h2>
+        <p class="hint">Scores include the sim's auto-putts. The SG row adds up each hole's full shots, without putting.</p>
+        <div class="tbl" id="simCard"></div>
+        <h3 class="sub" style="margin-top:20px">Costliest shots</h3>
+        <div class="ins" id="simWorst"></div>
+        <details class="more" style="margin-top:14px"><summary>Every shot <span id="simAllN"></span></summary><div class="tbl" id="simAll" style="padding:0 12px 12px"></div></details>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">History</p><h2>All sim rounds</h2>
+        <div class="tbl" id="simHist"></div>
+        <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn small ghost" id="simDel" data-edit>Remove this round</button></div>
+      </div>
+    </div>
+  </section>
+
   <section data-view="rounds" hidden>
     <div class="stack">
       <div class="panel">
@@ -804,7 +856,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30
       <div class="panel">
         <p class="eyebrow">Fastest</p>
         <h2>Import a CSV</h2>
-        <p class="hint">In SwingSync, open the session, go to Shot Table → Export Session, then drop the file here. Every shot is kept.</p>
+        <p class="hint">In SwingSync, open the session, go to Shot Table → Export Session, then drop the file here. Every shot is kept. Round exports from the simulator work too: they go to the Sim rounds tab, and the sim's club labels are ignored.</p>
         <label class="drop" id="drop">
           <span><b>Choose a CSV</b> or drop it here</span>
           <input type="file" id="csvFile" accept=".csv,text/csv" style="max-width:280px">
@@ -877,7 +929,7 @@ var BayParse=(function(){
   function pv(v,hand){if(v==null)return null;v=String(v).trim();if(!v)return null;if(/^neutral$/i.test(v))return 0;const m=v.match(/-?\d+(\.\d+)?/);if(!m)return null;let x=parseFloat(m[0]);const sfx=v.slice(m.index+m[0].length).toLowerCase().replace(/^\s*(°|mm|yds?|rpm|mph|in(?=\s|$))?\s*/,"").trim();const a=Math.abs(x),R=hand!=="L";
     if(sfx==="l")return -a;if(sfx==="r")return a;if(sfx==="closed")return R?-a:a;if(sfx==="open")return R?a:-a;if(sfx==="in-to-out")return R?a:-a;if(sfx==="out-to-in")return R?-a:a;if(sfx==="heel")return -a;if(sfx==="toe")return a;if(sfx==="high")return a;if(sfx==="low")return -a;if(sfx==="before")return a;if(sfx==="after")return -a;return x}
   const COLS={n:["shot number","shot"],t:["date","time","timestamp"],cls:["classification","shot type"],clubType:["club type","club"],clubName:["club name"],carry:["carry","carry flat - length","carry distance"],total:["total","total distance","est. total flat - length"],off:["offline","side","carry flat - side"],offC:["offline carry"],shotAng:["angle of shot"],peak:["peak height","height","max height - height"],hang:["hang time"],cs:["club speed"],bs:["ball speed"],smash:["smash factor"],hla:["horizontal launch angle","launch direction"],vla:["vertical launch angle","launch angle"],land:["landing angle"],spin:["backspin","spin rate"],side:["sidespin"],curve:["curve"],cf:["curve factor"],aoa:["angle of attack","attack angle"],ftt:["face to target","face angle"],path:["club path"],ftp:["face to path"],ix:["face impact x","impact offset"],iy:["face impact y","impact height"],cr:["closure rate"],lpd:["low point distance"],dplane:["d-plane tilt"],dloft:["dynamic loft"],score:["total score"],clubScore:["club score"],launchScore:["launch score"],dirScore:["direction score"],shapeScore:["shape score"],targetScore:["target score"]};
-  function parse(text,hand){
+  function parse(text,hand,keepRow){
     const rows=rowsOf(text.replace(/^﻿/,""));if(rows.length<2)throw new Error("That file looks empty.");
     const head=rows[0].map(h=>h.trim().toLowerCase());let units=null,start=1;
     if(rows[1]&&rows[1][0].trim()===""&&rows[1].some(c=>/\[.*\]/.test(c))){units=rows[1].map(u=>u.trim().toLowerCase());start=2}
@@ -900,10 +952,11 @@ var BayParse=(function(){
       if(s.ix===0&&s.iy==null)s.ix=null;
       if(s.carry==null)continue;
       Object.keys(s).forEach(k=>{if(s[k]==null)delete s[k]});
+      if(keepRow)s._row=r;
       shots.push(s);}
     if(!shots.length)throw new Error("No shots with carry numbers found.");
     // SwingSync can restart shot numbers mid-session: order by time and renumber when numbers repeat.
-    if(new Set(shots.map(s=>s.n)).size<shots.length&&shots.every(s=>s.t)){shots.sort((a,b)=>Date.parse(a.t)-Date.parse(b.t));shots.forEach((s,i)=>s.n=i+1)}
+    if(!keepRow&&new Set(shots.map(s=>s.n)).size<shots.length&&shots.every(s=>s.t)){shots.sort((a,b)=>Date.parse(a.t)-Date.parse(b.t));shots.forEach((s,i)=>s.n=i+1)}
     return shots;}
   function mean(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
   function sd(a){if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(a.length-1))}
@@ -915,7 +968,27 @@ var BayParse=(function(){
       Object.keys(sdv).forEach(k=>sdv[k]===undefined&&delete sdv[k]);o.sd=sdv;Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k]);return o})}
   function localDate(t){const d=t?new Date(t):new Date();if(isNaN(d))return null;return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
   function toSession(shots,opts){opts=opts||{};const first=shots.find(s=>s.t);return {date:opts.date||localDate(first&&first.t)||localDate(),bay:opts.bay||"",focus:opts.focus||"",notes:opts.notes||"",source:opts.source||"csv",importKey:first&&first.t?String(first.t):("n"+shots.length+"-"+shots[0].carry),createdAt:Date.now(),clubs:aggregate(shots),shots}}
-  return {parse,aggregate,toSession,mapClub,mean,sd,vals};
+  // Trackman / SwingSync round export: one row per shot with Hole, Par, Hole score, lies and strokes gained.
+  // Club labels in sim rounds aren't reliable, so they're dropped; shots are grouped by situation instead.
+  function isRound(text){const h=(rowsOf(String(text).replace(/^﻿/,"").split(/\r?\n/)[0]+"\n")[0]||[]).map(x=>x.trim().toLowerCase());return h.includes("hole")&&h.includes("hole score")}
+  function groupOf(lie,par,start){if(lie==="tee"&&par>3)return"tee";if(start==null)return"short";return start>=150?"long":start>=100?"mid":start>=50?"wedge":"short"}
+  function parseRound(text,hand){
+    const rows=rowsOf(String(text).replace(/^﻿/,""));const head=rows[0].map(h=>h.trim().toLowerCase());const col=n=>head.indexOf(n);
+    const C={course:col("course"),tee:col("tee"),date:col("date"),hole:col("hole"),par:col("par"),hs:col("hole score"),sn:col("shot number"),res:col("result"),lie:col("launch lie"),fin:col("final lie"),sg:col("strokes gained"),cat:col("strokes gained category"),start:col("starting distance"),pin:col("distance to pin"),counts:col("counts toward score")};
+    if(C.hole<0||C.hs<0)throw new Error("That doesn't look like a round export (no Hole column).");
+    const first=rows.find((r,i)=>i>0&&r[C.hole]&&r[C.hole].trim()&&/\d/.test(r[C.hole]));if(!first)throw new Error("No holes found in that round.");
+    const holes={};rows.forEach((r,i)=>{if(i===0)return;const h=parseInt(r[C.hole]);if(!h)return;holes[h]={h,par:parseInt(r[C.par])||null,score:parseInt(r[C.hs])||null}});
+    const num=(r,i)=>{if(i<0)return null;const v=parseFloat(r[i]);return isFinite(v)?v:null};
+    const shots=parse(text,hand,true).map(s=>{const r=rows[s._row];const h=parseInt(r[C.hole]);const par=holes[h]?holes[h].par:null;const start=num(r,C.start);
+      const o={...s,h,sn:parseInt(r[C.sn])||null,par,lie:(r[C.lie]||"").trim().toLowerCase()||null,fin:(r[C.fin]||"").trim().toLowerCase()||null,res:(r[C.res]||"").trim().toLowerCase()||null,
+        sg:num(r,C.sg),cat:(r[C.cat]||"").trim().toUpperCase()||null,start,pin:num(r,C.pin),counts:C.counts<0||!/^no$/i.test((r[C.counts]||"").trim())};
+      o.grp=groupOf(o.lie,par,start);["_row","club","n","t"].forEach(k=>delete o[k]);Object.keys(o).forEach(k=>{if(o[k]==null)delete o[k]});return o});
+    shots.sort((a,b)=>a.h-b.h||a.sn-b.sn);
+    const hl=Object.values(holes).sort((a,b)=>a.h-b.h);const t=(first[C.date]||"").trim();
+    return {kind:"simround",date:localDate(t)||localDate(),course:(first[C.course]||"").trim(),tee:(first[C.tee]||"").trim(),
+      par:hl.reduce((a,x)=>a+(x.par||0),0),score:hl.reduce((a,x)=>a+(x.score||0),0),holes:hl,shots,
+      importKey:"R"+t+"|"+(first[C.course]||"").trim(),source:"csv",createdAt:Date.now()}}
+  return {parse,aggregate,toSession,mapClub,mean,sd,vals,isRound,parseRound,groupOf};
 })();
 /*PARSE-END*/
 </script>
@@ -934,7 +1007,7 @@ const INPUTS=[["shots","Shots"],["carry","Carry yds"],["total","Total yds"],["ba
 const KCOL=["--k1","--k2","--k3","--k4","--k5","--k6","--k7","--k8"];
 
 /* ---------- state ---------- */
-let sessions=[];let settings={handicap:"",goal:"",hand:"R"};
+let sessions=[];let simRounds=[];let settings={handicap:"",goal:"",hand:"R"};
 let db=null,canWrite=false,mode="loading",sampleFn=null;
 let curId=null,club="all",tab="home",shotSort={k:"n",dir:1},animateNext=true;
 const $=s=>document.querySelector(s);
@@ -979,13 +1052,13 @@ function curveDir(s){let c=s.curve;if(c==null&&s.ftp!=null)c=s.ftp;if(c==null)re
 const SHAPE_NAME={pull:{draw:"Pull draw",straight:"Pull",fade:"Pull fade"},straight:{draw:"Draw",straight:"Straight",fade:"Fade"},push:{draw:"Push draw",straight:"Push",fade:"Push fade"}};
 
 /* ---------- tabs & filter ---------- */
-const TABS=["home","session","strike","shape","course","numbers","progress","compare","rounds","practice","add","history","settings"];
+const TABS=["home","session","strike","shape","course","numbers","progress","compare","rounds","sim","practice","add","history","settings"];
 const FILTER_TABS=["session","strike","shape","numbers"];
 function show(t){if(!TABS.includes(t)||(!canWrite&&(t==="add"||t==="settings")))t="home";tab=t;
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
-  document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==t||(!sessions.length&&!["home","add","settings","history","rounds"].includes(t)));
+  document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==t||(!sessions.length&&!["home","add","settings","history","rounds","sim"].includes(t)));
   $("#filterbar").hidden=!FILTER_TABS.includes(t)||!sessions.length;
-  $("#emptyAll").hidden=!!sessions.length||["home","add","settings","rounds"].includes(t);
+  $("#emptyAll").hidden=!!sessions.length||["home","add","settings","rounds","sim"].includes(t);
   renderTab();}
 function go(t){show(t);try{history.replaceState(null,"","#"+t)}catch(_){};window.scrollTo({top:0})}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
@@ -1003,8 +1076,8 @@ function renderFilter(){
     b.appendChild(document.createTextNode(l));if(v!=="all"&&hasShots(c)){const ct=document.createElement("span");ct.className="ct";ct.textContent=all.filter(s=>s.club===v).length;b.appendChild(ct)}
     b.addEventListener("click",()=>{club=v;animateNext=true;renderFilter();renderTab()});chips.appendChild(b)});
 }
-function renderTab(){if(!sessions.length&&!["home","add","settings","history","rounds"].includes(tab))return;
-  ({home:renderHome,session:renderSession,strike:renderStrike,shape:renderShape,course:renderCourse,compare:renderCompare,rounds:renderRounds,numbers:renderNumbers,progress:renderProgress,practice:renderPractice,history:renderHistory,settings:renderSettings,add:()=>{}})[tab]()}
+function renderTab(){if(!sessions.length&&!["home","add","settings","history","rounds","sim"].includes(tab))return;
+  ({home:renderHome,session:renderSession,strike:renderStrike,shape:renderShape,course:renderCourse,compare:renderCompare,rounds:renderRounds,sim:renderSim,numbers:renderNumbers,progress:renderProgress,practice:renderPractice,history:renderHistory,settings:renderSettings,add:()=>{}})[tab]()}
 
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 /* =========================================================
@@ -2080,15 +2153,164 @@ function drawHomeStrike(S){
 
 function drawHomeFeed(rounds,S){
   const box=$("#homeFeed");box.textContent="";
-  const ev=rounds.map(r=>({d:r.date,k:"round",r})).concat(S.map(s=>({d:s.date,k:"sess",s}))).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,6);
+  const ev=rounds.map(r=>({d:r.date,k:"round",r})).concat(S.map(s=>({d:s.date,k:"sess",s}))).concat(simRounds.map(x=>({d:x.date,k:"sim",x}))).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,6);
   ev.forEach(e=>{const b=document.createElement("button");b.type="button";b.className="feed-row";b.innerHTML='<span class="feed-d"></span><span class="feed-k"></span><span class="feed-t"></span><b class="feed-v"></b>';
     b.querySelector(".feed-d").textContent=fmtShort(e.d);const k=b.querySelector(".feed-k");
     if(e.k==="round"){const r=e.r;k.textContent=r.nine?"9 holes":"Round";k.classList.add("rd");b.querySelector(".feed-t").textContent=r.course.split("|")[0].trim()+(r.tee?" · "+r.tee:"");b.querySelector(".feed-v").textContent=r.score;
       b.addEventListener("click",()=>{if(rDet(r))rSel=r.id;go("rounds")})}
+    else if(e.k==="sim"){const x=e.x;k.textContent="Sim";k.classList.add("sm");b.querySelector(".feed-t").textContent=x.course+(x.tee?" · "+x.tee:"");b.querySelector(".feed-v").textContent=x.score;
+      b.addEventListener("click",()=>{simSel=x.id;go("sim")})}
     else{const s=e.s;k.textContent="Bay";k.classList.add("by");const cl=clubsOf(s);b.querySelector(".feed-t").textContent=(s.bay||"5 Iron")+" · "+cl.slice(0,4).join(", ")+(cl.length>4?` +${cl.length-4}`:"");b.querySelector(".feed-v").textContent=hasShots(s)?s.shots.length+" shots":"";
       b.addEventListener("click",()=>{curId=s.id;club="all";animateNext=true;renderFilter();go("session")})}
     box.appendChild(b)});
 }
+/* =========================================================
+   SIM ROUNDS: Trackman simulator rounds (club labels ignored)
+   ========================================================= */
+// Shots are grouped by situation (tee shot, approach distance, short game), never by the sim's club label.
+let simSel=null,simDelArm=false;
+const SIM_GROUPS=[
+ {k:"tee",l:"Tee shots",d:"par 4s and 5s"},
+ {k:"long",l:"Long approaches",d:"150+ yds"},
+ {k:"mid",l:"Mid approaches",d:"100–150 yds"},
+ {k:"wedge",l:"Wedge shots",d:"50–100 yds"},
+ {k:"short",l:"Short game",d:"under 50 yds"}];
+const SIM_CAT={OTT:"Off the tee",APP:"Approach",ARG:"Around the green",PUTT:"Putting"};
+// Range clubs mapped to the same situations, for the range-vs-play comparison.
+function rangeGroup(c){const k=kind(c);if(k==="driver"||k==="wood")return"tee";if(k==="hybrid")return"long";if(k==="iron"){const n=ironNum(c);return n<=7?"long":"mid"}if(k==="pw")return"mid";return"wedge"}
+function simRounds_(){return simRounds.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.createdAt||0)-(b.createdAt||0))}
+const simMissT=s=>Math.max(4,(s.carry||0)*0.05);
+function simStats(shots){const f=k=>BayParse.vals(shots,k);const m=k=>{const v=f(k);return v.length?BayParse.mean(v):null};
+  const withOff=shots.filter(s=>s.off!=null&&s.carry!=null);const L=withOff.filter(s=>s.off<-simMissT(s)).length,R=withOff.filter(s=>s.off>simMissT(s)).length;
+  return {n:shots.length,ftt:m("ftt"),ftp:m("ftp"),path:m("path"),ix:m("ix"),nIx:f("ix").length,L:withOff.length?L/withOff.length:null,R:withOff.length?R/withOff.length:null,nOff:withOff.length,
+    sg:shots.some(s=>s.sg!=null)?shots.reduce((a,s)=>a+(s.sg||0),0):null}}
+function simRangeShots(r){const t=pd(r.date).getTime();const S=realSorted().filter(hasShots);
+  let near=S.filter(s=>Math.abs(pd(s.date).getTime()-t)<=10*864e5);const label=near.length?`range sessions within 10 days (${near.map(s=>fmtShort(s.date)).join(", ")})`:"all range sessions";if(!near.length)near=S;
+  const by={};near.forEach(s=>s.shots.forEach(x=>{const g=rangeGroup(x.club);(by[g]=by[g]||[]).push(x)}));return {by,label}}
+const sgn=(v,d=1)=>v==null?"–":(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d);
+const degTxt=v=>v==null?"–":Math.abs(v)<0.25?"square":`${Math.abs(v).toFixed(1)}° ${v<0?"closed":"open"}`;
+
+function renderSim(){
+  const all=simRounds_();const have=all.length>0;$("#simEmpty").hidden=have;$("#simBody").hidden=!have;if(!have)return;
+  let r=all.find(x=>x.id===simSel);if(!r){r=all[all.length-1];simSel=r.id}
+  const sel=$("#simSel");sel.textContent="";all.slice().reverse().forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=`${fmtShort(x.date)} · ${x.course} · ${x.score}`;sel.appendChild(o)});sel.value=r.id;
+  const tp=r.score-r.par;$("#simTitle").textContent=r.course;
+  $("#simSub").textContent=`${fmtDate(r.date)} · ${r.tee} tees · par ${r.par} · ${r.shots.length} full shots tracked. Putting is auto-putt in the sim, so it's left out of the analysis.`;
+  simDelArm=false;$("#simDel").textContent="Remove this round";
+  drawSimKpis(r,tp);drawSimSG(r);drawSimTee(r);drawSimCompare(r);drawSimCard(r);drawSimWorst(r);drawSimAll(r);drawSimHist(all,r);
+}
+function drawSimKpis(r,tp){const box=$("#simKpis");box.textContent="";
+  const tee=r.shots.filter(s=>s.grp==="tee");const fw=tee.filter(s=>s.fin==="fairway").length;
+  let gir=0;r.holes.forEach(h=>{const on=r.shots.filter(s=>s.h===h.h&&s.fin==="green").map(s=>s.sn);if(on.length&&h.par&&Math.min(...on)<=h.par-2)gir++});
+  const big=tee.filter(s=>s.off!=null&&Math.abs(s.off)>=30).length;const sg=r.shots.reduce((a,s)=>a+(s.sg||0),0);
+  box.appendChild(kpi("Score",r.score,"",(tp>=0?"+":"")+tp+" vs par"));
+  box.appendChild(kpi("Strokes gained",sgn(sg,2),"","excludes putting"));
+  box.appendChild(kpi("Fairways",`${fw}/${tee.length}`,"",tee.length?Math.round(fw/tee.length*100)+"%":""));
+  box.appendChild(kpi("Greens in reg",`${gir}/${r.holes.length}`,"",""));
+  box.appendChild(kpi("Big tee misses",big,"","30+ yds offline"));}
+
+function drawSimSG(r){const box=$("#simSG"),rd=$("#simSGRead");box.textContent="";rd.textContent="";
+  const cats=["OTT","APP","ARG"].map(c=>{const g=r.shots.filter(s=>s.cat===c);return {c,v:g.reduce((a,s)=>a+(s.sg||0),0),n:g.length}}).filter(x=>x.n);
+  if(!cats.length){emptyBox(box,"This round has no strokes-gained data.");return}
+  const W=Math.round(Math.max(300,Math.min(560,box.clientWidth||540))),rowH=46,pL=W<420?142:162,pR=50,pT=10,H=pT+cats.length*rowH+30;const s=svg(W,H,640);
+  const mx=Math.max(1,...cats.map(x=>Math.abs(x.v)));const lim=Math.ceil(mx);const X=v=>pL+(v+lim)/(2*lim)*(W-pL-pR);
+  [-lim,0,lim].forEach(v=>{el("line",{x1:X(v),x2:X(v),y1:pT,y2:H-24,stroke:v===0?"var(--line2)":"var(--hair)"},s);el("text",{x:X(v),y:H-8,"text-anchor":"middle"},s,sgn(v,0).replace("+0","0"))});
+  cats.forEach((x,i)=>{const y=pT+i*rowH+rowH/2;el("text",{x:pL-12,y:y+4,"text-anchor":"end",style:"fill:var(--ink);font-size:12px"},s,SIM_CAT[x.c]);
+    const b=el("rect",{x:Math.min(X(0),X(x.v)),y:y-11,width:Math.max(2,Math.abs(X(x.v)-X(0))),height:22,rx:4,fill:x.v>=0?"var(--good)":"var(--bad)",opacity:.85},s);
+    el("text",{x:x.v>=0?X(x.v)+8:X(x.v)-8,y:y+4,"text-anchor":x.v>=0?"start":"end",style:"fill:var(--ink);font-family:var(--mono);font-size:12px"},s,sgn(x.v,2));
+    bindRead(b,rd,`${SIM_CAT[x.c]}: ${sgn(x.v,2)} strokes over ${x.n} shots (${sgn(x.v/x.n,2)} per shot)`)});
+  box.appendChild(s);const worst=cats.slice().sort((a,b)=>a.v-b.v)[0];
+  rd.textContent=worst.v<0?`${SIM_CAT[worst.c]} cost the most strokes this round. Tap a bar for detail.`:`Every category gained strokes against the sim's baseline. Tap a bar for detail.`;}
+
+function drawSimTee(r){const box=$("#simTee"),rd=$("#simTeeRead");box.textContent="";rd.textContent="";
+  const T=r.shots.filter(s=>s.grp==="tee"&&s.off!=null&&s.carry!=null);if(!T.length){emptyBox(box,"No tee shots on par 4s or 5s.");return}
+  const W=Math.round(Math.max(320,Math.min(560,box.clientWidth||520))),H=W<440?300:330,pL=36,pR=12,pT=14,pB=34;const s=svg(W,H,620);
+  const lim=Math.max(30,Math.ceil(Math.max(...T.map(x=>Math.abs(x.off)))/10)*10);const ymax=Math.ceil(Math.max(...T.map(x=>x.carry))/25)*25+10,ymin=Math.max(0,Math.floor(Math.min(...T.map(x=>x.carry))/25)*25-25);
+  const X=v=>pL+(v+lim)/(2*lim)*(W-pL-pR),Y=v=>pT+(1-(v-ymin)/(ymax-ymin))*(H-pT-pB);
+  el("rect",{x:X(-15),y:pT,width:X(15)-X(-15),height:H-pT-pB,fill:"var(--zone)",rx:6},s);
+  niceTicks(ymin,ymax,4).forEach(v=>{if(v<ymin||v>ymax)return;el("line",{x1:pL,x2:W-pR,y1:Y(v),y2:Y(v),stroke:"var(--hair)"},s);el("text",{x:pL-6,y:Y(v)+4,"text-anchor":"end"},s,v)});
+  el("line",{x1:X(0),x2:X(0),y1:pT,y2:H-pB,stroke:"var(--accent)","stroke-opacity":.6,"stroke-dasharray":"4 5"},s);
+  [-lim,-lim/2,lim/2,lim].forEach(v=>el("text",{x:X(v),y:H-pB+16,"text-anchor":"middle"},s,Math.abs(v)+(v<0?" L":" R")));
+  el("text",{x:X(0),y:H-pB+16,"text-anchor":"middle"},s,"0");
+  const col={fairway:"var(--good)",rough:"var(--warn)",bunker:"var(--sand)",green:"var(--good)"};
+  T.forEach(x=>{const c=el("circle",{cx:X(Math.max(-lim,Math.min(lim,x.off))),cy:Y(x.carry),r:6,fill:col[x.fin]||"var(--bad)",stroke:"var(--bg)","stroke-width":1.5},s);
+    bindRead(c,rd,`Hole ${x.h} · ${Math.round(x.carry)} carry · ${Math.abs(x.off).toFixed(0)} yds ${x.off<0?"left":"right"} · ${x.cls||""} · finished in ${x.fin||"?"} · face ${degTxt(x.ftt)} to target · SG ${sgn(x.sg,2)}`)});
+  box.appendChild(s);const L=T.filter(x=>x.off<-15).length,R=T.filter(x=>x.off>15).length;
+  rd.textContent=`Shaded band: within 15 yds of center. ${L} missed left and ${R} missed right by more than that. Sage: fairway, amber: rough. Tap a dot.`;}
+
+function drawSimCompare(r){const {by,label}=simRangeShots(r);const cards=$("#simCmpCards"),box=$("#simCmpChart"),rd=$("#simCmpRead"),tb=$("#simCmpTbl");
+  [cards,box,tb].forEach(b=>b.textContent="");rd.textContent="";
+  $("#simCmpSub").textContent=`This round's full swings against your ${label}, grouped by situation. Positive face numbers are open (start right), negative are closed (start left).`;
+  const rows=SIM_GROUPS.map(g=>{const P=simStats(r.shots.filter(s=>s.grp===g.k));const Rg=g.k==="short"?null:simStats(by[g.k]||[]);return {g,P,R:Rg}});
+  // insight cards
+  const side=x=>x.L==null?null:x.L-x.R>=0.15?"left":x.R-x.L>=0.15?"right":"both";
+  const items=[];rows.forEach(({g,P,R})=>{if(!R||P.n<3||R.n<3||P.ftt==null||R.ftt==null)return;const sp=side(P),sr=side(R);const dF=P.ftt-R.ftt;
+    const pct=v=>Math.round(v*100)+"%";
+    if(sp&&sr&&sp!=="both"&&sr!=="both"&&sp!==sr)items.push({sev:"bad",t:`${g.l}: the miss flips sides on the course`,ev:`Range: ${pct(R.L)} left, ${pct(R.R)} right · this round: ${pct(P.L)} left, ${pct(P.R)} right · face ${degTxt(R.ftt)} at the range vs ${degTxt(P.ftt)} in play`,why:"Range drills aimed at your range miss won't fix this. Practice these shots with a full routine and a new target every ball."});
+    else if(Math.abs(dF)>=1.5)items.push({sev:"warn",t:`${g.l}: face ${dF>0?"more open":"more closed"} in play`,ev:`Face to target averaged ${degTxt(R.ftt)} at the range and ${degTxt(P.ftt)} this round (${P.n} shots)`,why:dF>0?"An open face in play usually means guarding against the left miss. Commit to the start line you practise.":"A more closed face in play often comes from trying to hit it harder. Keep range tempo."});
+    else items.push({sev:"good",t:`${g.l}: your range pattern carried over`,ev:`Face to target ${degTxt(R.ftt)} at the range, ${degTxt(P.ftt)} this round`,why:"What you work on at the range for these shots should show up directly on the course."})});
+  const order={bad:0,warn:1,good:2};items.sort((a,b)=>order[a.sev]-order[b.sev]).forEach(i=>{const c=document.createElement("div");c.className="card "+i.sev;c.innerHTML='<div class="h"><span class="chip"></span><b></b></div><div class="ev"></div><div class="w"></div>';
+    const ch=c.querySelector(".chip");ch.classList.add(i.sev);ch.textContent={bad:"Gap",warn:"Shift",good:"Matches"}[i.sev];c.querySelector("b").textContent=i.t;c.querySelector(".ev").textContent=i.ev;c.querySelector(".w").textContent=i.why;cards.appendChild(c)});
+  if(!items.length){const p=document.createElement("p");p.className="hint";p.textContent="Need at least 3 shots of a kind in both the round and your range sessions to compare.";cards.appendChild(p)}
+  // dumbbell charts: range (hollow) vs play (filled)
+  const grid=document.createElement("div");grid.className="simdb";box.appendChild(grid);
+  [["ftt","Face to target","start line"],["ftp","Face to path","curve"]].forEach(([k,title,sub])=>{
+    const R2=rows.filter(x=>x.P[k]!=null||(x.R&&x.R[k]!=null));const cw=box.clientWidth||700,cols=cw>=820?2:1;const W=Math.round(Math.max(300,Math.min(460,(cw-16*(cols-1))/cols-8))),rowH=34,pL=W<380?112:124,pR=14,pT=30,H=pT+R2.length*rowH+26;const s=svg(W,H,460);
+    const vals=R2.flatMap(x=>[x.P[k],x.R&&x.R[k]]).filter(v=>v!=null);const lim=Math.max(4,Math.ceil(Math.max(...vals.map(Math.abs))));const X=v=>pL+(v+lim)/(2*lim)*(W-pL-pR);
+    el("text",{x:pL,y:14,style:"fill:var(--ink);font-weight:600"},s,title);el("text",{x:W-pR,y:14,"text-anchor":"end"},s,sub);
+    el("line",{x1:X(0),x2:X(0),y1:pT-6,y2:H-22,stroke:"var(--line2)"},s);
+    el("text",{x:X(-lim),y:H-6,"text-anchor":"start"},s,"← closed");el("text",{x:X(lim),y:H-6,"text-anchor":"end"},s,"open →");
+    R2.forEach((x,i)=>{const y=pT+i*rowH+rowH/2;el("text",{x:pL-10,y:y+4,"text-anchor":"end",style:"fill:var(--ink)"},s,x.g.l);
+      el("line",{x1:pL,x2:W-pR,y1:y,y2:y,stroke:"var(--hair)"},s);const pv=x.P[k],rv=x.R&&x.R[k];
+      if(pv!=null&&rv!=null)el("line",{x1:X(rv),x2:X(pv),y1:y,y2:y,stroke:"var(--accent)","stroke-opacity":.5,"stroke-width":3},s);
+      if(rv!=null){const c=el("circle",{cx:X(rv),cy:y,r:6,fill:"var(--bg2)",stroke:"var(--muted)","stroke-width":2},s);bindRead(c,rd,`${x.g.l} · range: ${title.toLowerCase()} ${degTxt(rv)} over ${x.R.n} shots`)}
+      if(pv!=null){const c=el("circle",{cx:X(pv),cy:y,r:6,fill:"var(--accent)",stroke:"var(--bg)","stroke-width":1.5},s);bindRead(c,rd,`${x.g.l} · this round: ${title.toLowerCase()} ${degTxt(pv)} over ${x.P.n} shots`)}});
+    grid.appendChild(s)});
+  rd.textContent="Hollow: range. Gold: this round. Short game has no range equivalent. Tap a dot.";
+  // table
+  const t=document.createElement("table");t.innerHTML='<thead><tr><th style="text-align:left">Situation</th><th>Shots<br>range · play</th><th>Face to target<br>range · play</th><th>Face to path<br>range · play</th><th>Misses L / R<br>range</th><th>Misses L / R<br>play</th><th>SG<br>play</th></tr></thead>';
+  const body=document.createElement("tbody");const f1=v=>v==null?"–":sgn(v,1)+"°";const lr=x=>x&&x.L!=null&&x.nOff?`${Math.round(x.L*100)}% / ${Math.round(x.R*100)}%`:"–";
+  rows.forEach(({g,P,R})=>{if(!P.n&&!(R&&R.n))return;const tr=document.createElement("tr");
+    [`${g.l}`,`${R?R.n:"–"} · ${P.n}`,`${f1(R&&R.ftt)} · ${f1(P.ftt)}`,`${f1(R&&R.ftp)} · ${f1(P.ftp)}`,lr(R),lr(P),sgn(P.sg,2)].forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===0){td.style.textAlign="left";const sm=document.createElement("div");sm.className="sd";sm.textContent=g.d;td.appendChild(sm)}if(i===6&&P.sg!=null)td.style.color=P.sg>=0?"var(--good)":"var(--bad)";tr.appendChild(td)});body.appendChild(tr)});
+  t.appendChild(body);tb.appendChild(t);
+  const n=document.createElement("p");n.className="hint";n.style.marginTop="8px";n.textContent="A miss is a shot finishing more than 5% of its carry (at least 4 yds) off line. Range shots are grouped by club: driver and woods = tee, 7-iron and longer = long, 8-iron to PW = mid, gap to lob wedge = wedge.";tb.appendChild(n);}
+
+function drawSimCard(r){const box=$("#simCard");box.textContent="";const t=document.createElement("table");t.className="sct";
+  const sgH={};r.shots.forEach(s=>{sgH[s.h]=(sgH[s.h]||0)+(s.sg||0)});
+  const rowsDef=["Hole","Par","Score","SG"];const trs=rowsDef.map(l=>{const tr=document.createElement("tr");const th=document.createElement("th");th.textContent=l;tr.appendChild(th);return tr});
+  const H=r.holes;const halves=H.length>9?[[0,9],[9,H.length]]:[[0,H.length]];
+  halves.forEach(([a,b],hi)=>{for(let i=a;i<b;i++){const h=H[i];const tp=h.score-h.par;
+      trs[0].appendChild(Object.assign(document.createElement("td"),{textContent:h.h}));trs[1].appendChild(Object.assign(document.createElement("td"),{textContent:h.par}));
+      const td=document.createElement("td");const sp=document.createElement("span");sp.className="scv "+(tp<=-2?"eg":tp===-1?"bi":tp===0?"pa":tp===1?"bo":tp===2?"db":"tr");sp.textContent=h.score;td.appendChild(sp);trs[2].appendChild(td);
+      const g=sgH[h.h];const tg=document.createElement("td");tg.textContent=g==null?"":sgn(g,1);tg.style.fontFamily="var(--mono)";tg.style.fontSize="11.5px";tg.style.color=g==null?"":g>=0.25?"var(--good)":g<=-0.25?"var(--bad)":"var(--muted)";trs[3].appendChild(tg)}
+    const seg=H.slice(a,b);const tot=[halves.length>1?(hi?"IN":"OUT"):"TOT",seg.reduce((x,h)=>x+h.par,0),seg.reduce((x,h)=>x+h.score,0),sgn(seg.reduce((x,h)=>x+(sgH[h.h]||0),0),1)];
+    tot.forEach((v,ri)=>{const td=document.createElement("td");td.className="tot";td.textContent=v;trs[ri].appendChild(td)})});
+  trs.forEach(tr=>t.appendChild(tr));box.appendChild(t);}
+
+const simShotTxt=s=>`${s.lie||"?"} ${s.start!=null?Math.round(s.start):"?"} → ${s.fin||"?"} ${s.pin!=null?Math.round(s.pin):"?"}`;
+function drawSimWorst(r){const box=$("#simWorst");box.textContent="";
+  r.shots.filter(s=>s.sg!=null&&s.sg<0).sort((a,b)=>a.sg-b.sg).slice(0,5).forEach(s=>{const c=document.createElement("div");c.className="card "+(s.sg<=-0.6?"bad":"warn");
+    c.innerHTML='<div class="h"><span class="chip"></span><b></b></div><div class="ev"></div>';const ch=c.querySelector(".chip");ch.classList.add(s.sg<=-0.6?"bad":"warn");ch.textContent=sgn(s.sg,2);
+    c.querySelector("b").textContent=`Hole ${s.h} (par ${s.par}), shot ${s.sn}: ${s.cls||"shot"}`;
+    c.querySelector(".ev").textContent=`${simShotTxt(s)} yds to pin · ${s.carry!=null?Math.round(s.carry)+" carry · ":""}${s.off!=null?Math.abs(s.off).toFixed(0)+" yds "+(s.off<0?"left":"right")+" · ":""}face ${degTxt(s.ftt)} to target, ${degTxt(s.ftp)} to path`;box.appendChild(c)});}
+
+function drawSimAll(r){const box=$("#simAll");box.textContent="";$("#simAllN").textContent=`(${r.shots.length})`;const t=document.createElement("table");
+  t.innerHTML='<thead><tr><th>Hole</th><th>Shot</th><th style="text-align:left">From → to (yds to pin)</th><th style="text-align:left">Shape</th><th>Carry</th><th>Offline</th><th>Face</th><th>Path</th><th>SG</th></tr></thead>';
+  const b=document.createElement("tbody");const f1=v=>v==null?"–":sgn(v,1);
+  r.shots.forEach(s=>{const tr=document.createElement("tr");[s.h,s.sn,simShotTxt(s),s.cls||"",s.carry!=null?Math.round(s.carry):"–",s.off!=null?Math.abs(s.off).toFixed(0)+(s.off<0?" L":" R"):"–",f1(s.ftt),f1(s.path),sgn(s.sg,2)].forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===2||i===3)td.style.textAlign="left";if(i===8&&s.sg!=null)td.style.color=s.sg>=0?"var(--good)":"var(--bad)";tr.appendChild(td)});b.appendChild(tr)});
+  t.appendChild(b);box.appendChild(t);}
+
+function drawSimHist(all,cur){const box=$("#simHist");box.textContent="";const t=document.createElement("table");
+  t.innerHTML='<thead><tr><th style="text-align:left">Date</th><th style="text-align:left">Course</th><th>Score</th><th>Off the tee</th><th>Approach</th><th>Around green</th><th>Total SG</th></tr></thead>';const b=document.createElement("tbody");
+  all.slice().reverse().forEach(r=>{const c=k=>r.shots.filter(s=>s.cat===k).reduce((a,s)=>a+(s.sg||0),0);const tp=r.score-r.par;const tr=document.createElement("tr");tr.tabIndex=0;tr.style.cursor="pointer";if(r.id===cur.id)tr.style.background="var(--accent-soft)";
+    const cells=[fmtShort(r.date),`${r.course} · ${r.tee}`,`${r.score} (${tp>=0?"+":""}${tp})`,sgn(c("OTT"),2),sgn(c("APP"),2),sgn(c("ARG"),2),sgn(c("OTT")+c("APP")+c("ARG"),2)];
+    cells.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i<2)td.style.textAlign="left";if(i>=3){const n=parseFloat(String(v).replace("−","-"));td.style.color=n>0?"var(--good)":n<0?"var(--bad)":""}tr.appendChild(td)});
+    const open=()=>{simSel=r.id;renderSim();window.scrollTo({top:0,behavior:"smooth"})};tr.addEventListener("click",open);tr.addEventListener("keydown",e=>{if(e.key==="Enter")open()});b.appendChild(tr)});
+  t.appendChild(b);box.appendChild(t);}
+
+$("#simSel").addEventListener("change",e=>{simSel=e.target.value;renderSim()});
+$("#simDel").addEventListener("click",async()=>{if(!simSel)return;if(!simDelArm){simDelArm=true;$("#simDel").textContent="Tap again to remove";return}
+  try{await removeSimRound(simSel);simSel=null;toast("Round removed")}catch(e){toast("Couldn't remove: "+(e&&e.message||"try again"))}});
 /* ---------- history ---------- */
 function renderHistory(){
   const h=$("#histList");h.textContent="";const S=sorted().reverse();
@@ -2127,7 +2349,10 @@ $("#logForm").addEventListener("submit",async e=>{e.preventDefault();
 
 /* ---------- CSV import ---------- */
 let pending=null;
-async function handleFile(file){if(!file)return;try{const text=await file.text();const shots=BayParse.parse(text,settings.hand);pending=BayParse.toSession(shots,{});
+async function handleFile(file){if(!file)return;try{const text=await file.text();
+  if(BayParse.isRound(text)){pending=BayParse.parseRound(text,settings.hand);const dupe=simRounds.find(r=>r.importKey===pending.importKey);const tp=pending.score-pending.par;
+    $("#impSummary").textContent=`Sim round · ${pending.course} (${pending.tee}) · ${pending.holes.length} holes · ${pending.score} (${tp>=0?"+":""}${tp}) · ${pending.shots.length} shots${dupe?" · already in EagleEye":""}`;$("#impDate").value=pending.date;$("#importPreview").hidden=false;$("#impSave").disabled=!!dupe;return}
+  const shots=BayParse.parse(text,settings.hand);pending=BayParse.toSession(shots,{});
   const dupe=sessions.find(s=>s.importKey&&s.importKey===pending.importKey);const clubs=[...new Set(shots.map(s=>s.club))].sort((a,b)=>idx(a)-idx(b));
   $("#impSummary").textContent=`${shots.length} shots · ${clubs.join(", ")}${dupe?" · already in EagleEye":""}`;$("#impDate").value=pending.date;$("#importPreview").hidden=false;$("#impSave").disabled=!!dupe}
   catch(e){pending=null;$("#importPreview").hidden=true;toast(e.message||"Couldn't read that file")}}
@@ -2136,7 +2361,9 @@ const drop=$("#drop");["dragenter","dragover"].forEach(ev=>drop.addEventListener
 drop.addEventListener("drop",e=>handleFile(e.dataTransfer.files[0]));
 $("#impCancel").addEventListener("click",()=>{pending=null;$("#importPreview").hidden=true;$("#csvFile").value=""});
 $("#impSave").addEventListener("click",async()=>{if(!pending)return;pending.date=$("#impDate").value||pending.date;pending.focus=$("#impFocus").value.trim();try{pending.bay=localStorage.getItem("baylog.bay")||""}catch(_){}
-  const b=$("#impSave");b.disabled=true;try{await addSession(pending);toast("Imported "+pending.shots.length+" shots");pending=null;$("#importPreview").hidden=true;$("#csvFile").value="";curId=null;club="all";animateNext=true;go("session")}catch(e){toast("Couldn't save: "+(e&&e.message||"try again"))}finally{b.disabled=false}});
+  const b=$("#impSave");b.disabled=true;
+  if(pending.kind==="simround"){try{delete pending.bay;delete pending.focus;await addSimRound(pending);toast("Imported sim round: "+pending.course);pending=null;$("#importPreview").hidden=true;$("#csvFile").value="";simSel=null;go("sim")}catch(e){toast("Couldn't save: "+(e&&e.message||"try again"))}finally{b.disabled=false}return}
+  try{await addSession(pending);toast("Imported "+pending.shots.length+" shots");pending=null;$("#importPreview").hidden=true;$("#csvFile").value="";curId=null;club="all";animateNext=true;go("session")}catch(e){toast("Couldn't save: "+(e&&e.message||"try again"))}finally{b.disabled=false}});
 
 /* ---------- settings ---------- */
 function renderSettings(){$("#sHcp").value=settings.handicap??"";$("#sGoal").value=settings.goal??"";$("#sHand").value=settings.hand||"R"}
@@ -2162,20 +2389,23 @@ Write a concise coaching read in plain text (no markdown symbols). Sections with
 
 /* ---------- storage ---------- */
 async function addSession(s){if(mode==="db"){await db.collection("sessions").add(s)}else{s.id="l"+Date.now();sessions.push(s);saveLocal();renderAll()}}
+async function addSimRound(r){if(mode==="db"){await db.collection("simrounds").add(r)}else{r.id="r"+Date.now();simRounds.push(r);saveLocal();renderAll()}}
+async function removeSimRound(id){if(mode==="db"){await db.doc("simrounds/"+id).delete()}else{simRounds=simRounds.filter(r=>r.id!==id);saveLocal();renderAll()}}
 async function removeSession(id){if(mode==="db"){await db.doc("sessions/"+id).delete()}else{sessions=sessions.filter(s=>s.id!==id);saveLocal();renderAll()}}
 async function saveSettings(){if(mode==="db"){await db.doc("settings/main").set({...settings})}else saveLocal()}
-function saveLocal(){if(mode!=="local")return;try{localStorage.setItem("baylog.local",JSON.stringify({sessions,settings}))}catch(_){}}
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem("baylog.local")||"null");if(d){sessions=d.sessions||[];settings={...settings,...(d.settings||{})}}}catch(_){}}
+function saveLocal(){if(mode!=="local")return;try{localStorage.setItem("baylog.local",JSON.stringify({sessions,settings,simRounds}))}catch(_){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem("baylog.local")||"null");if(d){sessions=d.sessions||[];simRounds=d.simRounds||[];settings={...settings,...(d.settings||{})}}}catch(_){}}
 function ghRepo(){const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!m)return null;const seg=location.pathname.split("/").filter(Boolean)[0];return seg&&!/\.html?$/.test(seg)?`${m[1]}/${seg}`:`${m[1]}/${m[1]}.github.io`}
 async function getJSON(p){const r=await fetch(p,{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
 async function loadStatic(){
   // Flat layout: session-YYYY-MM-DD.json files at the repo root (data/sessions/ also accepted).
-  let files=[];const repo=ghRepo();const isSess=n=>/^session-.*\.json$/i.test(n);
-  if(repo){try{const j=await getJSON(`https://api.github.com/repos/${repo}/contents/`);if(Array.isArray(j))files=j.filter(x=>x.type==="file"&&isSess(x.name)).map(x=>x.name)}catch(_){}
+  let files=[],rfiles=[];const repo=ghRepo();const isSess=n=>/^session-.*\.json$/i.test(n),isSim=n=>/^simround-.*\.json$/i.test(n);
+  if(repo){try{const j=await getJSON(`https://api.github.com/repos/${repo}/contents/`);if(Array.isArray(j)){files=j.filter(x=>x.type==="file"&&isSess(x.name)).map(x=>x.name);rfiles=j.filter(x=>x.type==="file"&&isSim(x.name)).map(x=>x.name)}}catch(_){}
     try{const j=await getJSON(`https://api.github.com/repos/${repo}/contents/data/sessions`);if(Array.isArray(j))files=files.concat(j.filter(x=>/\.json$/i.test(x.name)).map(x=>"data/sessions/"+x.name))}catch(_){}}
-  if(!files.length){for(const p of ["manifest.json","data/manifest.json"]){try{const mf=await getJSON(p);files=mf.sessions||[];if(files.length)break}catch(_){}}}
+  if(!files.length){for(const p of ["manifest.json","data/manifest.json"]){try{const mf=await getJSON(p);files=mf.sessions||[];if(!rfiles.length)rfiles=mf.simrounds||[];if(files.length)break}catch(_){}}}
   for(const p of ["settings.json","data/settings.json"]){try{settings={...settings,...await getJSON(p)};break}catch(_){}}
   try{roundsDoc=await getJSON("rounds.json")}catch(_){}
+  simRounds=(await Promise.all(rfiles.map(async p=>{try{const d=await getJSON(p);d.id=d.id||p.replace(/^simround-/i,"").replace(/\.json$/i,"");return d}catch(_){return null}}))).filter(Boolean);
   const out=[],seen=new Set();await Promise.all(files.map(async p=>{try{const d=await getJSON(p);const id=d.id||p.split("/").pop().replace(/^session-/i,"").replace(/\.json$/i,"");if(d.importKey&&seen.has(d.importKey))return;if(d.importKey)seen.add(d.importKey);d.id=id;out.push(d)}catch(_){}}));
   return out;
 }
@@ -2197,6 +2427,7 @@ tab=(location.hash.slice(1))||"home";
       const timer=setTimeout(()=>{if(!sessions.length)toast("Still loading your sessions…")},10000);
       db.collection("sessions").onSnapshot(snap=>{clearTimeout(timer);sessions=snap.docs.map(d=>({id:d.id,...d.data()}));renderAll()},()=>{clearTimeout(timer);toast("Couldn't load sessions")});
       db.doc("settings/main").onSnapshot(d=>{if(d.exists){settings={...settings,...d.data()};renderAll()}},()=>{});
+      db.collection("simrounds").onSnapshot(snap=>{simRounds=snap.docs.map(d=>({id:d.id,...d.data()}));renderAll()},()=>{});
       db.doc("rounds/all").onSnapshot(d=>{if(d.exists){roundsDoc=d.data();renderAll()}},()=>{});
       return}
     mode="local";canWrite=true;loadLocal();renderAll();return}

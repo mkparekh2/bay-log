@@ -147,11 +147,13 @@ function drawHomeStrike(S){
 
 function drawHomeFeed(rounds,S){
   const box=$("#homeFeed");box.textContent="";
-  const ev=rounds.map(r=>({d:r.date,k:"round",r})).concat(S.map(s=>({d:s.date,k:"sess",s}))).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,6);
+  const ev=rounds.map(r=>({d:r.date,k:"round",r})).concat(S.map(s=>({d:s.date,k:"sess",s}))).concat(simRounds.map(x=>({d:x.date,k:"sim",x}))).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,6);
   ev.forEach(e=>{const b=document.createElement("button");b.type="button";b.className="feed-row";b.innerHTML='<span class="feed-d"></span><span class="feed-k"></span><span class="feed-t"></span><b class="feed-v"></b>';
     b.querySelector(".feed-d").textContent=fmtShort(e.d);const k=b.querySelector(".feed-k");
     if(e.k==="round"){const r=e.r;k.textContent=r.nine?"9 holes":"Round";k.classList.add("rd");b.querySelector(".feed-t").textContent=r.course.split("|")[0].trim()+(r.tee?" · "+r.tee:"");b.querySelector(".feed-v").textContent=r.score;
       b.addEventListener("click",()=>{if(rDet(r))rSel=r.id;go("rounds")})}
+    else if(e.k==="sim"){const x=e.x;k.textContent="Sim";k.classList.add("sm");b.querySelector(".feed-t").textContent=x.course+(x.tee?" · "+x.tee:"");b.querySelector(".feed-v").textContent=x.score;
+      b.addEventListener("click",()=>{simSel=x.id;go("sim")})}
     else{const s=e.s;k.textContent="Bay";k.classList.add("by");const cl=clubsOf(s);b.querySelector(".feed-t").textContent=(s.bay||"5 Iron")+" · "+cl.slice(0,4).join(", ")+(cl.length>4?` +${cl.length-4}`:"");b.querySelector(".feed-v").textContent=hasShots(s)?s.shots.length+" shots":"";
       b.addEventListener("click",()=>{curId=s.id;club="all";animateNext=true;renderFilter();go("session")})}
     box.appendChild(b)});

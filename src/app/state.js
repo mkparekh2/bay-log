@@ -1,5 +1,5 @@
 /* ---------- state ---------- */
-let sessions=[];let settings={handicap:"",goal:"",hand:"R"};
+let sessions=[];let simRounds=[];let settings={handicap:"",goal:"",hand:"R"};
 let db=null,canWrite=false,mode="loading",sampleFn=null;
 let curId=null,club="all",tab="home",shotSort={k:"n",dir:1},animateNext=true;
 const $=s=>document.querySelector(s);

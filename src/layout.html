@@ -26,6 +26,7 @@
       <button role="tab" data-tab="progress" aria-selected="false">Progress</button>
       <button role="tab" data-tab="compare" aria-selected="false">Compare</button>
       <button role="tab" data-tab="rounds" aria-selected="false">Rounds</button>
+      <button role="tab" data-tab="sim" aria-selected="false">Sim rounds</button>
       <button role="tab" data-tab="practice" aria-selected="false">Practice</button>
       <button role="tab" data-tab="add" aria-selected="false" data-edit>Add session</button>
       <button role="tab" data-tab="history" aria-selected="false">History</button>
@@ -347,6 +348,51 @@
   </section>
 
   <!-- ROUNDS -->
+  <section data-view="sim" hidden>
+    <div id="simEmpty" class="panel empty"><b>No sim rounds yet</b><span>Export a round from SwingSync or Trackman as CSV and import it on the Add session tab. Club labels from the sim are ignored.</span></div>
+    <div id="simBody" class="stack" hidden>
+      <div class="panel">
+        <div class="row spread" style="align-items:flex-end;gap:14px">
+          <div style="min-width:0"><p class="eyebrow">Sim round · Trackman</p><h2 id="simTitle"></h2><p class="hint" id="simSub"></p></div>
+          <label class="f" style="min-width:220px;flex:0 1 300px">Round<select id="simSel"></select></label>
+        </div>
+        <div class="kpis" id="simKpis" style="margin-top:14px"></div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <p class="eyebrow">Strokes gained</p><h2>Where the round was won and lost</h2>
+          <p class="hint">Trackman's strokes gained for every full shot, by category. Putting isn't measured because the sim auto-putts.</p>
+          <div class="chartbox" id="simSG"></div><div class="readout" id="simSGRead"></div>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Off the tee</p><h2>Tee-shot dispersion</h2>
+          <p class="hint">Every tee shot on a par 4 or 5: carry against distance off line.</p>
+          <div class="chartbox" id="simTee"></div><div class="readout" id="simTeeRead"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Range vs play</p><h2>Does your range swing show up on the course?</h2>
+        <p class="hint" id="simCmpSub"></p>
+        <div class="ins" id="simCmpCards"></div>
+        <div class="chartbox" id="simCmpChart" style="margin-top:16px"></div><div class="readout" id="simCmpRead"></div>
+        <div class="tbl" id="simCmpTbl" style="margin-top:14px"></div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Scorecard</p><h2>Hole by hole</h2>
+        <p class="hint">Scores include the sim's auto-putts. The SG row adds up each hole's full shots, without putting.</p>
+        <div class="tbl" id="simCard"></div>
+        <h3 class="sub" style="margin-top:20px">Costliest shots</h3>
+        <div class="ins" id="simWorst"></div>
+        <details class="more" style="margin-top:14px"><summary>Every shot <span id="simAllN"></span></summary><div class="tbl" id="simAll" style="padding:0 12px 12px"></div></details>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">History</p><h2>All sim rounds</h2>
+        <div class="tbl" id="simHist"></div>
+        <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn small ghost" id="simDel" data-edit>Remove this round</button></div>
+      </div>
+    </div>
+  </section>
+
   <section data-view="rounds" hidden>
     <div class="stack">
       <div class="panel">
@@ -431,7 +477,7 @@
       <div class="panel">
         <p class="eyebrow">Fastest</p>
         <h2>Import a CSV</h2>
-        <p class="hint">In SwingSync, open the session, go to Shot Table → Export Session, then drop the file here. Every shot is kept.</p>
+        <p class="hint">In SwingSync, open the session, go to Shot Table → Export Session, then drop the file here. Every shot is kept. Round exports from the simulator work too: they go to the Sim rounds tab, and the sim's club labels are ignored.</p>
         <label class="drop" id="drop">
           <span><b>Choose a CSV</b> or drop it here</span>
           <input type="file" id="csvFile" accept=".csv,text/csv" style="max-width:280px">

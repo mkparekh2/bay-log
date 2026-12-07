@@ -31,6 +31,7 @@ const MODULES = [
   "tabs/course-wedges.js", // Course: wedge matrix
   "tabs/rounds.js",        // Rounds: TheGrint
   "tabs/home.js",          // Home: whole-game dashboard
+  "tabs/sim.js",           // Sim rounds: Trackman simulator rounds
   "tabs/history.js",       // History
   "tabs/log.js",           // Add session: manual entry
   "tabs/import.js",        // Add session: CSV import

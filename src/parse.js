@@ -6,7 +6,7 @@ var BayParse=(function(){
   function pv(v,hand){if(v==null)return null;v=String(v).trim();if(!v)return null;if(/^neutral$/i.test(v))return 0;const m=v.match(/-?\d+(\.\d+)?/);if(!m)return null;let x=parseFloat(m[0]);const sfx=v.slice(m.index+m[0].length).toLowerCase().replace(/^\s*(°|mm|yds?|rpm|mph|in(?=\s|$))?\s*/,"").trim();const a=Math.abs(x),R=hand!=="L";
     if(sfx==="l")return -a;if(sfx==="r")return a;if(sfx==="closed")return R?-a:a;if(sfx==="open")return R?a:-a;if(sfx==="in-to-out")return R?a:-a;if(sfx==="out-to-in")return R?-a:a;if(sfx==="heel")return -a;if(sfx==="toe")return a;if(sfx==="high")return a;if(sfx==="low")return -a;if(sfx==="before")return a;if(sfx==="after")return -a;return x}
   const COLS={n:["shot number","shot"],t:["date","time","timestamp"],cls:["classification","shot type"],clubType:["club type","club"],clubName:["club name"],carry:["carry","carry flat - length","carry distance"],total:["total","total distance","est. total flat - length"],off:["offline","side","carry flat - side"],offC:["offline carry"],shotAng:["angle of shot"],peak:["peak height","height","max height - height"],hang:["hang time"],cs:["club speed"],bs:["ball speed"],smash:["smash factor"],hla:["horizontal launch angle","launch direction"],vla:["vertical launch angle","launch angle"],land:["landing angle"],spin:["backspin","spin rate"],side:["sidespin"],curve:["curve"],cf:["curve factor"],aoa:["angle of attack","attack angle"],ftt:["face to target","face angle"],path:["club path"],ftp:["face to path"],ix:["face impact x","impact offset"],iy:["face impact y","impact height"],cr:["closure rate"],lpd:["low point distance"],dplane:["d-plane tilt"],dloft:["dynamic loft"],score:["total score"],clubScore:["club score"],launchScore:["launch score"],dirScore:["direction score"],shapeScore:["shape score"],targetScore:["target score"]};
-  function parse(text,hand){
+  function parse(text,hand,keepRow){
     const rows=rowsOf(text.replace(/^﻿/,""));if(rows.length<2)throw new Error("That file looks empty.");
     const head=rows[0].map(h=>h.trim().toLowerCase());let units=null,start=1;
     if(rows[1]&&rows[1][0].trim()===""&&rows[1].some(c=>/\[.*\]/.test(c))){units=rows[1].map(u=>u.trim().toLowerCase());start=2}
@@ -29,10 +29,11 @@ var BayParse=(function(){
       if(s.ix===0&&s.iy==null)s.ix=null;
       if(s.carry==null)continue;
       Object.keys(s).forEach(k=>{if(s[k]==null)delete s[k]});
+      if(keepRow)s._row=r;
       shots.push(s);}
     if(!shots.length)throw new Error("No shots with carry numbers found.");
     // SwingSync can restart shot numbers mid-session: order by time and renumber when numbers repeat.
-    if(new Set(shots.map(s=>s.n)).size<shots.length&&shots.every(s=>s.t)){shots.sort((a,b)=>Date.parse(a.t)-Date.parse(b.t));shots.forEach((s,i)=>s.n=i+1)}
+    if(!keepRow&&new Set(shots.map(s=>s.n)).size<shots.length&&shots.every(s=>s.t)){shots.sort((a,b)=>Date.parse(a.t)-Date.parse(b.t));shots.forEach((s,i)=>s.n=i+1)}
     return shots;}
   function mean(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
   function sd(a){if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(a.length-1))}
@@ -44,6 +45,26 @@ var BayParse=(function(){
       Object.keys(sdv).forEach(k=>sdv[k]===undefined&&delete sdv[k]);o.sd=sdv;Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k]);return o})}
   function localDate(t){const d=t?new Date(t):new Date();if(isNaN(d))return null;return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
   function toSession(shots,opts){opts=opts||{};const first=shots.find(s=>s.t);return {date:opts.date||localDate(first&&first.t)||localDate(),bay:opts.bay||"",focus:opts.focus||"",notes:opts.notes||"",source:opts.source||"csv",importKey:first&&first.t?String(first.t):("n"+shots.length+"-"+shots[0].carry),createdAt:Date.now(),clubs:aggregate(shots),shots}}
-  return {parse,aggregate,toSession,mapClub,mean,sd,vals};
+  // Trackman / SwingSync round export: one row per shot with Hole, Par, Hole score, lies and strokes gained.
+  // Club labels in sim rounds aren't reliable, so they're dropped; shots are grouped by situation instead.
+  function isRound(text){const h=(rowsOf(String(text).replace(/^﻿/,"").split(/\r?\n/)[0]+"\n")[0]||[]).map(x=>x.trim().toLowerCase());return h.includes("hole")&&h.includes("hole score")}
+  function groupOf(lie,par,start){if(lie==="tee"&&par>3)return"tee";if(start==null)return"short";return start>=150?"long":start>=100?"mid":start>=50?"wedge":"short"}
+  function parseRound(text,hand){
+    const rows=rowsOf(String(text).replace(/^﻿/,""));const head=rows[0].map(h=>h.trim().toLowerCase());const col=n=>head.indexOf(n);
+    const C={course:col("course"),tee:col("tee"),date:col("date"),hole:col("hole"),par:col("par"),hs:col("hole score"),sn:col("shot number"),res:col("result"),lie:col("launch lie"),fin:col("final lie"),sg:col("strokes gained"),cat:col("strokes gained category"),start:col("starting distance"),pin:col("distance to pin"),counts:col("counts toward score")};
+    if(C.hole<0||C.hs<0)throw new Error("That doesn't look like a round export (no Hole column).");
+    const first=rows.find((r,i)=>i>0&&r[C.hole]&&r[C.hole].trim()&&/\d/.test(r[C.hole]));if(!first)throw new Error("No holes found in that round.");
+    const holes={};rows.forEach((r,i)=>{if(i===0)return;const h=parseInt(r[C.hole]);if(!h)return;holes[h]={h,par:parseInt(r[C.par])||null,score:parseInt(r[C.hs])||null}});
+    const num=(r,i)=>{if(i<0)return null;const v=parseFloat(r[i]);return isFinite(v)?v:null};
+    const shots=parse(text,hand,true).map(s=>{const r=rows[s._row];const h=parseInt(r[C.hole]);const par=holes[h]?holes[h].par:null;const start=num(r,C.start);
+      const o={...s,h,sn:parseInt(r[C.sn])||null,par,lie:(r[C.lie]||"").trim().toLowerCase()||null,fin:(r[C.fin]||"").trim().toLowerCase()||null,res:(r[C.res]||"").trim().toLowerCase()||null,
+        sg:num(r,C.sg),cat:(r[C.cat]||"").trim().toUpperCase()||null,start,pin:num(r,C.pin),counts:C.counts<0||!/^no$/i.test((r[C.counts]||"").trim())};
+      o.grp=groupOf(o.lie,par,start);["_row","club","n","t"].forEach(k=>delete o[k]);Object.keys(o).forEach(k=>{if(o[k]==null)delete o[k]});return o});
+    shots.sort((a,b)=>a.h-b.h||a.sn-b.sn);
+    const hl=Object.values(holes).sort((a,b)=>a.h-b.h);const t=(first[C.date]||"").trim();
+    return {kind:"simround",date:localDate(t)||localDate(),course:(first[C.course]||"").trim(),tee:(first[C.tee]||"").trim(),
+      par:hl.reduce((a,x)=>a+(x.par||0),0),score:hl.reduce((a,x)=>a+(x.score||0),0),holes:hl,shots,
+      importKey:"R"+t+"|"+(first[C.course]||"").trim(),source:"csv",createdAt:Date.now()}}
+  return {parse,aggregate,toSession,mapClub,mean,sd,vals,isRound,parseRound,groupOf};
 })();
 /*PARSE-END*/

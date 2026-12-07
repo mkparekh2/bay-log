@@ -27,7 +27,7 @@ src/
     storage.js          loading/saving (Claude database, repo files, local)
     boot.js             start-up
   tabs/                 one file per tab (or tab section)
-    home.js  session.js  strike.js  shape.js  shape-misses.js  course.js  course-wedges.js
+    home.js  sim.js  session.js  strike.js  shape.js  shape-misses.js  course.js  course-wedges.js
     numbers.js  progress.js  compare.js  rounds.js  practice.js
     history.js  log.js  import.js  settings.js
 tools/
@@ -36,6 +36,8 @@ tools/
 session-<date>.json     one file per session (every shot, plus club averages)
 raw-<date>.csv          the original SwingSync export, kept for reference
 rounds.json             on-course rounds from TheGrint
+simround-<date>.json    Trackman simulator rounds (club labels dropped; shots grouped by situation)
+raw-round-<date>.csv    the original round export
 manifest.json           list of session files (backup if the GitHub API is unavailable)
 settings.json           handicap, goal, handedness
 ```
@@ -66,3 +68,7 @@ TheGrint has no export, so rounds are synced through the Claude browser: sign in
 Settings → Pages → Source: **Deploy from a branch** → Branch: `main`, folder `/ (root)`.
 
 `robots.txt` and a `noindex` tag keep search engines from listing the site, but on a free GitHub plan the repo and page are public: anyone with the link can see the numbers.
+
+## Sim rounds (Trackman simulator)
+
+Round exports (CSV with Hole / Hole score columns) are stored as `simround-<date>.json`, either with `node tools/add-session.js round.csv` or by dropping the file on the Add session tab. The sim's club selection isn't reliable, so club labels are dropped. Shots are grouped by situation instead: tee shots on par 4s and 5s, approaches from 150+, 100–150 and 50–100 yds, and short game under 50. The Sim rounds tab shows Trackman's strokes gained by category, tee-shot dispersion, a range-vs-play comparison against range sessions within 10 days, and a hole-by-hole card. Putting is auto-putt in the sim, so it's left out. Sim rounds never feed the handicap, the Rounds tab or any per-club numbers.
