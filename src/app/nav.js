@@ -27,3 +27,4 @@ function renderTab(){if(!sessions.length&&!["home","add","settings","history","r
   ({home:renderHome,session:renderSession,strike:renderStrike,shape:renderShape,course:renderCourse,compare:renderCompare,rounds:renderRounds,sim:renderSim,numbers:renderNumbers,progress:renderProgress,practice:renderPractice,history:renderHistory,settings:renderSettings,add:()=>{}})[tab]()}
 
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+$("#logoHome").addEventListener("click",e=>{e.preventDefault();go("home")});
