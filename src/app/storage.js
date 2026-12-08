@@ -22,7 +22,7 @@ async function loadStatic(){
 }
 function renderAll(){renderGoal();
   document.querySelectorAll("[data-edit]").forEach(b=>b.hidden=!canWrite);
-  $("#emptyMsg").textContent=mode==="loading"?"Loading sessions…":canWrite?"Import a SwingSync CSV from the Add session tab.":"Sessions show up here once a session file is added to the repo.";
+  $("#emptyMsg").textContent=mode==="loading"?"Loading sessions…":canWrite?"Use Import (top right) to add a SwingSync CSV.":"Sessions show up here once a session file is added to the repo.";
   renderFilter();show(tab);
   const S=realSorted();$("#foot").textContent=S.length?`${S.length} session${S.length===1?"":"s"} · ${S.reduce((a,s)=>a+(hasShots(s)?s.shots.length:0),0)} shots · last ${fmtDate(S[S.length-1].date)}`:"";}
 

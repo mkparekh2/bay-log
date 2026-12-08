@@ -1,6 +1,6 @@
 /* ---------- boot ---------- */
 resetForm();try{const b=localStorage.getItem("baylog.bay");if(b)$("#fBay").value=b}catch(_){}
-tab=(location.hash.slice(1))||"home";
+tab=resolveRoute(location.hash);
 (async()=>{
   const C=window.claude;
   if(C&&C.use){

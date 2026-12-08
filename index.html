@@ -62,12 +62,9 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background
 .logo .sub{font-size:11.5px;color:var(--muted);letter-spacing:.02em;margin-top:2px}
 .goal{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right;line-height:1.3}
 .goal b{color:var(--ink);font-weight:500}
-nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-inline:-4px}
-nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs button{font:500 14px var(--body);letter-spacing:.005em;background:none;border:0;color:var(--muted);padding:12px 11px 10px;min-height:44px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;transition:color .15s var(--ease),border-color .15s var(--ease)}
-nav.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
-nav.tabs button:hover{color:var(--ink)}
-.filterbar{display:flex;gap:10px;align-items:center;padding-block:8px 10px;flex-wrap:wrap}
+.filterbar{display:flex;gap:10px;align-items:center;padding:8px 10px;margin:2px 0 10px;flex-wrap:wrap;background:var(--bg2);border-radius:12px}
+.fb-l{font:600 10.5px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding-left:2px}
+.filterbar select{width:auto;max-width:100%;flex:0 1 auto}
 .filterbar[hidden]{display:none}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
@@ -386,6 +383,51 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30
 @media(min-width:820px){.simdb{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .simdb svg{background:var(--bg2);border-radius:12px;padding:8px 4px}
 .feed-k.sm{background:var(--accent-soft);color:var(--accent)}
+
+/* ---------- navigation ---------- */
+.hutil{display:flex;align-items:center;gap:10px;min-width:0}
+.hbtn{display:inline-flex;align-items:center;gap:6px}
+.hbtn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--accent)}
+.iconbtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;border:0;background:none;color:var(--muted);cursor:pointer;transition:background .15s var(--ease),color .15s var(--ease)}
+.iconbtn:hover{background:var(--hair);color:var(--ink)}
+.iconbtn[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft)}
+.pnav{display:flex;gap:4px;margin-inline:-10px}
+.pn{font:500 15px var(--body);color:var(--muted);text-decoration:none;padding:11px 12px 9px;min-height:44px;display:inline-flex;align-items:center;border-bottom:2px solid transparent;border-radius:8px 8px 0 0;transition:color .15s var(--ease),background .15s var(--ease)}
+.pn:hover{color:var(--ink);background:var(--hair)}
+.pn[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.snav{display:flex;gap:6px;padding-block:6px 8px;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding-inline:2px}
+.snav::-webkit-scrollbar{display:none}
+.snav[hidden]{display:none}
+.sn{font:500 13.5px var(--body);color:var(--muted);text-decoration:none;padding:7px 14px;min-height:36px;display:inline-flex;align-items:center;border-radius:99px;white-space:nowrap;transition:color .15s var(--ease),background .15s var(--ease)}
+.sn:hover{color:var(--ink);background:var(--hair)}
+.sn[aria-current="page"]{color:var(--accent);background:var(--surface2);font-weight:600}
+.pn:focus-visible,.sn:focus-visible,.bn:focus-visible,.iconbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bnav{display:none}
+@media(max-width:767px){
+  header.top{position:relative;top:auto}
+  .brand{padding-block:10px 6px}
+  .logo svg{width:30px;height:30px}
+  .logo h1{font-size:26px}
+  .logo .sub{display:none}
+  .goal{display:none}
+  .hbtn span{display:none}
+  .hbtn{width:40px;height:40px;padding:0;justify-content:center}
+  .pnav{display:none}
+  .snav{padding-block:4px 10px}
+  .sn{min-height:40px;padding:8px 15px}
+  .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:8;
+    background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .bn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:4px 2px;color:var(--muted);text-decoration:none;font:500 11px var(--body);border-radius:10px;position:relative}
+  .bn span{white-space:nowrap}
+  .bn[aria-current="page"]{color:var(--accent);font-weight:600}
+  .bn[aria-current="page"]::before{content:"";position:absolute;top:-4px;left:30%;right:30%;height:2px;border-radius:0 0 2px 2px;background:var(--accent)}
+  .bn:active{background:var(--hair)}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  footer{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:768px) and (max-width:900px){.logo .sub{display:none}}
 </style>
 
 <header class="top">
@@ -395,34 +437,26 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30
         <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="var(--surface)" stroke="var(--accent)" stroke-opacity=".55" stroke-width="1"/><path d="M6.5 18 Q18 8.5 29.5 18 Q18 27.5 6.5 18Z" fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/><circle cx="18" cy="18" r="5" fill="none" stroke="var(--accent)" stroke-width="1.4"/><circle cx="18" cy="18" r="2.7" fill="var(--ink)"/><circle cx="17.2" cy="17.3" r=".45" fill="var(--faint)"/><circle cx="18.8" cy="17.5" r=".45" fill="var(--faint)"/><circle cx="18" cy="18.8" r=".45" fill="var(--faint)"/></svg>
         <div><h1>Eagle<span>Eye</span></h1><div class="sub">Golf Performance Intelligence</div></div>
       </a>
-      <div class="goal" id="goalBox"></div>
+      <div class="hutil">
+        <div class="goal" id="goalBox"></div>
+        <button type="button" class="btn primary small hbtn" id="hImport" data-edit aria-label="Import a session or round"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Import</span></button>
+        <button type="button" class="iconbtn" id="hSettings" data-edit aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></g></svg></button>
+      </div>
     </div>
-    <nav class="tabs" role="tablist" id="tabs">
-      <button role="tab" data-tab="home" aria-selected="true">Home</button>
-      <button role="tab" data-tab="session" aria-selected="false">Session</button>
-      <button role="tab" data-tab="strike" aria-selected="false">Strike</button>
-      <button role="tab" data-tab="shape" aria-selected="false">Shape</button>
-      <button role="tab" data-tab="course" aria-selected="false">Course</button>
-      <button role="tab" data-tab="numbers" aria-selected="false">Numbers</button>
-      <button role="tab" data-tab="progress" aria-selected="false">Progress</button>
-      <button role="tab" data-tab="compare" aria-selected="false">Compare</button>
-      <button role="tab" data-tab="rounds" aria-selected="false">Rounds</button>
-      <button role="tab" data-tab="sim" aria-selected="false">Sim rounds</button>
-      <button role="tab" data-tab="practice" aria-selected="false">Practice</button>
-      <button role="tab" data-tab="add" aria-selected="false" data-edit>Add session</button>
-      <button role="tab" data-tab="history" aria-selected="false">History</button>
-      <button role="tab" data-tab="settings" aria-selected="false" data-edit>Settings</button>
-    </nav>
-    <div class="filterbar" id="filterbar">
+    <nav class="pnav" id="pnav" aria-label="Main"></nav>
+    <nav class="snav" id="snav" aria-label="Section pages" hidden></nav>
+    <div class="filterbar" id="filterbar" role="group" aria-label="Session and club filter">
+      <span class="fb-l">Viewing</span>
       <select id="sessSel" aria-label="Session"></select>
       <div class="chips" id="chips"></div>
     </div>
   </div>
 </header>
+<nav class="bnav" id="bnav" aria-label="Main"></nav>
 
 <div class="wrap">
 <main>
-  <div id="emptyAll" class="panel empty" hidden><b>No sessions yet</b><span id="emptyMsg">Import a SwingSync CSV from the Add session tab.</span></div>
+  <div id="emptyAll" class="panel empty" hidden><b>No sessions yet</b><span id="emptyMsg">Use Import (top right) to add a SwingSync CSV.</span></div>
 
   <!-- SESSION -->
   <section data-view="home">
@@ -730,7 +764,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding-block:10px 30
 
   <!-- ROUNDS -->
   <section data-view="sim" hidden>
-    <div id="simEmpty" class="panel empty"><b>No sim rounds yet</b><span>Export a round from SwingSync or Trackman as CSV and import it on the Add session tab. Club labels from the sim are ignored.</span></div>
+    <div id="simEmpty" class="panel empty"><b>No sim rounds yet</b><span>Export a round from SwingSync or Trackman as CSV and bring it in with Import (top right). Club labels from the sim are ignored.</span></div>
     <div id="simBody" class="stack" hidden>
       <div class="panel">
         <div class="row spread" style="align-items:flex-end;gap:14px">
@@ -1063,18 +1097,66 @@ function startDir(s){const h=s.hla!=null?s.hla:s.ftt;if(h==null)return null;cons
 function curveDir(s){let c=s.curve;if(c==null&&s.ftp!=null)c=s.ftp;if(c==null)return null;const v=R()?c:-c;const thr=s.curve!=null?Math.max(3,(s.carry||100)*0.025):2;return v<-thr?"draw":v>thr?"fade":"straight"}
 const SHAPE_NAME={pull:{draw:"Pull draw",straight:"Pull",fade:"Pull fade"},straight:{draw:"Draw",straight:"Straight",fade:"Fade"},push:{draw:"Push draw",straight:"Push",fade:"Push fade"}};
 
-/* ---------- tabs & filter ---------- */
-const TABS=["home","session","strike","shape","course","numbers","progress","compare","rounds","sim","practice","add","history","settings"];
+/* ---------- navigation: five destinations, one config ---------- */
+// Page ids (the URL hash) are unchanged from the old flat tabs, so #strike, #compare, #rounds and go("…") keep working.
+const NAV_ICONS={
+ home:'<path d="M4 11.2 12 4.5l8 6.7V19.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+ analyze:'<path d="M4 4v16h16"/><circle cx="9" cy="14.5" r="1.6"/><circle cx="12.5" cy="9.5" r="1.6"/><circle cx="16" cy="13" r="1.6"/><circle cx="18.5" cy="7" r="1.6"/>',
+ game:'<path d="M7 20.5V3.5"/><path d="M7 4h10l-2.6 3.4L17 11H7"/><ellipse cx="9.5" cy="20.5" rx="5" ry="1.2"/>',
+ progress:'<path d="M3.5 17 9 11.5l4 4 7.5-7.5"/><path d="M15 8h5.5v5.5"/>',
+ practice:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3"/>'};
+const NAV=[
+ {k:"home",l:"Home",pages:[{id:"home",l:"Home"}]},
+ {k:"analyze",l:"Analyze",pages:[{id:"session",l:"Session"},{id:"strike",l:"Strike"},{id:"shape",l:"Shape"},{id:"numbers",l:"Numbers"}]},
+ {k:"game",l:"My Game",slug:"my-game",pages:[{id:"course",l:"Course"},{id:"rounds",l:"Rounds"},{id:"sim",l:"Sim Rounds"}]},
+ {k:"progress",l:"Progress",pages:[{id:"progress",l:"Trends"},{id:"compare",l:"Compare"},{id:"history",l:"History"}]},
+ {k:"practice",l:"Practice",pages:[{id:"practice",l:"Practice"}]}];
+const UTIL_PAGES={add:"#hImport",settings:"#hSettings"};
+const TABS=NAV.flatMap(p=>p.pages.map(x=>x.id)).concat(Object.keys(UTIL_PAGES));
 const FILTER_TABS=["session","strike","shape","numbers"];
-function show(t){if(!TABS.includes(t)||(!canWrite&&(t==="add"||t==="settings")))t="home";tab=t;
-  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
-  document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==t||(!sessions.length&&!["home","add","settings","history","rounds","sim"].includes(t)));
+const NO_DATA_OK=["home","add","settings","history","rounds","sim"];
+const primaryOf=t=>NAV.find(p=>p.pages.some(x=>x.id===t))||null;
+// Remember the last page opened in each section for this browsing session.
+let lastSub={};try{lastSub=JSON.parse(sessionStorage.getItem("eagleeye.nav")||"{}")||{}}catch(_){lastSub={}}
+const subFor=p=>{const v=lastSub[p.k];return p.pages.some(x=>x.id===v)?v:p.pages[0].id};
+// Accepts page ids plus section names (#analyze, #my-game, #trends, #import) and falls back to Home.
+function resolveRoute(h){h=String(h||"").replace(/^#/,"").toLowerCase();if(!h)return"home";if(TABS.includes(h))return h;
+  const alias={trends:"progress",import:"add","sim-rounds":"sim",simrounds:"sim",mygame:"my-game",game:"my-game"};if(alias[h]&&TABS.includes(alias[h]))return alias[h];
+  const p=NAV.find(p=>p.k===h||(p.slug&&(p.slug===h||p.slug===alias[h])));return p?subFor(p):"home"}
+
+function buildNav(){
+  const pn=$("#pnav"),bn=$("#bnav");pn.textContent="";bn.textContent="";
+  NAV.forEach(p=>{
+    const a=document.createElement("a");a.className="pn";a.dataset.primary=p.k;a.textContent=p.l;a.href="#"+subFor(p);pn.appendChild(a);
+    const b=document.createElement("a");b.className="bn";b.dataset.primary=p.k;b.href="#"+subFor(p);
+    b.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${NAV_ICONS[p.k]}</g></svg><span></span>`;b.querySelector("span").textContent=p.l;bn.appendChild(b);
+    [a,b].forEach(x=>x.addEventListener("click",e=>{e.preventDefault();const t=subFor(p);if(t===tab&&p.pages.length===1){window.scrollTo({top:0,behavior:"smooth"});return}go(t)}))});
+}
+function syncNav(t){
+  const p=primaryOf(t);
+  document.querySelectorAll("[data-primary]").forEach(a=>{const on=!!p&&a.dataset.primary===p.k;on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");const P=NAV.find(x=>x.k===a.dataset.primary);a.href="#"+(P.k===(p&&p.k)?t:subFor(P))});
+  const sn=$("#snav");sn.textContent="";sn.hidden=!p||p.pages.length<2;
+  if(p&&p.pages.length>1){sn.setAttribute("aria-label",p.l+" pages");p.pages.forEach(x=>{const a=document.createElement("a");a.className="sn";a.dataset.tab=x.id;a.href="#"+x.id;a.textContent=x.l;if(x.id===t)a.setAttribute("aria-current","page");
+    a.addEventListener("click",e=>{e.preventDefault();go(x.id)});sn.appendChild(a)})}
+  Object.entries(UTIL_PAGES).forEach(([id,sel])=>{const b=$(sel);if(b)b.setAttribute("aria-pressed",String(t===id))});
+  document.body.dataset.page=t;document.body.dataset.section=p?p.k:"util";
+}
+// Import and Settings need edit access; a deep link to them waits until access is known, then opens.
+let pendingUtil=null;
+function show(t){t=resolveRoute(t);if(!canWrite&&(t==="add"||t==="settings")){pendingUtil=t;t="home"}else if(pendingUtil&&canWrite&&t==="home"&&tab==="home"){t=pendingUtil;pendingUtil=null}tab=t;
+  const p=primaryOf(t);if(p){lastSub[p.k]=t;try{sessionStorage.setItem("eagleeye.nav",JSON.stringify(lastSub))}catch(_){}}
+  syncNav(t);
+  document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==t||(!sessions.length&&!NO_DATA_OK.includes(t)));
   $("#filterbar").hidden=!FILTER_TABS.includes(t)||!sessions.length;
-  $("#emptyAll").hidden=!!sessions.length||["home","add","settings","rounds","sim"].includes(t);
+  $("#emptyAll").hidden=!!sessions.length||NO_DATA_OK.includes(t);
   renderTab();}
-function go(t){show(t);try{history.replaceState(null,"","#"+t)}catch(_){};window.scrollTo({top:0})}
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
-window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+// go(): switch page now, add a history entry so back/forward work, and start at the top.
+function go(t){pendingUtil=null;const want=resolveRoute(t);show(want);const h="#"+tab;if(location.hash!==h){try{history.pushState(null,"",h)}catch(_){try{location.hash=h}catch(__){}}}window.scrollTo({top:0})}
+function onRoute(){const t=resolveRoute(location.hash);if(t===tab)return;show(t);window.scrollTo({top:0})}
+window.addEventListener("popstate",onRoute);window.addEventListener("hashchange",onRoute);
+buildNav();
+$("#hImport").addEventListener("click",()=>go("add"));
+$("#hSettings").addEventListener("click",()=>go("settings"));
 $("#sessSel").addEventListener("change",e=>{curId=e.target.value;club="all";animateNext=true;renderFilter();renderTab()});
 
 function renderFilter(){
@@ -1088,7 +1170,7 @@ function renderFilter(){
     b.appendChild(document.createTextNode(l));if(v!=="all"&&hasShots(c)){const ct=document.createElement("span");ct.className="ct";ct.textContent=all.filter(s=>s.club===v).length;b.appendChild(ct)}
     b.addEventListener("click",()=>{club=v;animateNext=true;renderFilter();renderTab()});chips.appendChild(b)});
 }
-function renderTab(){if(!sessions.length&&!["home","add","settings","history","rounds","sim"].includes(tab))return;
+function renderTab(){if(!sessions.length&&!NO_DATA_OK.includes(tab))return;
   ({home:renderHome,session:renderSession,strike:renderStrike,shape:renderShape,course:renderCourse,compare:renderCompare,rounds:renderRounds,sim:renderSim,numbers:renderNumbers,progress:renderProgress,practice:renderPractice,history:renderHistory,settings:renderSettings,add:()=>{}})[tab]()}
 
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
@@ -2432,13 +2514,13 @@ async function loadStatic(){
 }
 function renderAll(){renderGoal();
   document.querySelectorAll("[data-edit]").forEach(b=>b.hidden=!canWrite);
-  $("#emptyMsg").textContent=mode==="loading"?"Loading sessions…":canWrite?"Import a SwingSync CSV from the Add session tab.":"Sessions show up here once a session file is added to the repo.";
+  $("#emptyMsg").textContent=mode==="loading"?"Loading sessions…":canWrite?"Use Import (top right) to add a SwingSync CSV.":"Sessions show up here once a session file is added to the repo.";
   renderFilter();show(tab);
   const S=realSorted();$("#foot").textContent=S.length?`${S.length} session${S.length===1?"":"s"} · ${S.reduce((a,s)=>a+(hasShots(s)?s.shots.length:0),0)} shots · last ${fmtDate(S[S.length-1].date)}`:"";}
 
 /* ---------- boot ---------- */
 resetForm();try{const b=localStorage.getItem("baylog.bay");if(b)$("#fBay").value=b}catch(_){}
-tab=(location.hash.slice(1))||"home";
+tab=resolveRoute(location.hash);
 (async()=>{
   const C=window.claude;
   if(C&&C.use){

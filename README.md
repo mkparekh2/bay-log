@@ -69,6 +69,20 @@ Settings → Pages → Source: **Deploy from a branch** → Branch: `main`, fold
 
 `robots.txt` and a `noindex` tag keep search engines from listing the site, but on a free GitHub plan the repo and page are public: anyone with the link can see the numbers.
 
+## Navigation
+
+Five destinations, set in one `NAV` config at the top of `src/app/nav.js`:
+
+| Destination | Pages (URL hash) |
+|---|---|
+| Home | `#home` |
+| Analyze | `#session` · `#strike` · `#shape` · `#numbers` |
+| My Game | `#course` · `#rounds` · `#sim` |
+| Progress | `#progress` (Trends) · `#compare` · `#history` |
+| Practice | `#practice` |
+
+Import (`#add`) and Settings (`#settings`) are header buttons and only appear when the page can save. Page hashes are unchanged from the old flat tabs, so existing links keep working; `#analyze`, `#my-game` and `#trends` also work. Each section reopens the sub-page last used in it, back/forward follow page changes, and on screens under 768px the five destinations move to a bottom bar.
+
 ## Sim rounds (Trackman simulator)
 
-Round exports (CSV with Hole / Hole score columns) are stored as `simround-<date>.json`, either with `node tools/add-session.js round.csv` or by dropping the file on the Add session tab. The sim's club selection isn't reliable, so club labels are dropped. Shots are grouped by situation instead: tee shots on par 4s and 5s, approaches from 150+, 100–150 and 50–100 yds, and short game under 50. The Sim rounds tab shows Trackman's strokes gained by category, tee-shot dispersion, a range-vs-play comparison against range sessions within 10 days, and a hole-by-hole card. When the sim auto-putts, putting is left out; when it records real putts they're kept, and conceded short putts (gimmes) and penalty strokes are counted per hole so the scorecard reconciles. Trackman leaves strokes gained blank for shots into or out of scrub, and the tab says so. Sim rounds never feed the handicap, the Rounds tab or any per-club numbers.
+Round exports (CSV with Hole / Hole score columns) are stored as `simround-<date>.json`, either with `node tools/add-session.js round.csv` or by dropping the file on the Import page (the + Import button in the header). The sim's club selection isn't reliable, so club labels are dropped. Shots are grouped by situation instead: tee shots on par 4s and 5s, approaches from 150+, 100–150 and 50–100 yds, and short game under 50. The Sim rounds tab shows Trackman's strokes gained by category, tee-shot dispersion, a range-vs-play comparison against range sessions within 10 days, and a hole-by-hole card. When the sim auto-putts, putting is left out; when it records real putts they're kept, and conceded short putts (gimmes) and penalty strokes are counted per hole so the scorecard reconciles. Trackman leaves strokes gained blank for shots into or out of scrub, and the tab says so. Sim rounds never feed the handicap, the Rounds tab or any per-club numbers.
